@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>ONLYRESUME | Search Results</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&amp;family=Geist:wght@100..900&amp;family=JetBrains+Mono:wght@100..800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "primary-container": "#10b981",
+                        "secondary-container": "#454747",
+                        "secondary": "#c6c6c7",
+                        "surface-container-high": "#242c27",
+                        "on-surface": "#dde4dd",
+                        "surface-container-highest": "#2f3632",
+                        "on-tertiary-fixed": "#410005",
+                        "secondary-fixed": "#e2e2e2",
+                        "surface": "#0e1511",
+                        "on-primary": "#003824",
+                        "on-error": "#690005",
+                        "error-container": "#93000a",
+                        "inverse-surface": "#dde4dd",
+                        "on-tertiary-fixed-variant": "#842225",
+                        "on-secondary-fixed": "#1a1c1c",
+                        "tertiary-container": "#fc7c78",
+                        "inverse-primary": "#006c49",
+                        "surface-variant": "#2f3632",
+                        "primary-fixed": "#6ffbbe",
+                        "on-surface-variant": "#bbcabf",
+                        "surface-container": "#1a211d",
+                        "secondary-fixed-dim": "#c6c6c7",
+                        "primary-fixed-dim": "#4edea3",
+                        "on-tertiary-container": "#711419",
+                        "tertiary": "#ffb3af",
+                        "background": "#0e1511",
+                        "error": "#ffb4ab",
+                        "inverse-on-surface": "#2b322d",
+                        "outline-variant": "#3c4a42",
+                        "tertiary-fixed": "#ffdad7",
+                        "surface-container-lowest": "#09100c",
+                        "on-secondary": "#2f3131",
+                        "on-secondary-container": "#b4b5b5",
+                        "surface-dim": "#0e1511",
+                        "on-tertiary": "#650911",
+                        "primary": "#4edea3",
+                        "surface-bright": "#343b36",
+                        "on-primary-container": "#00422b",
+                        "on-background": "#dde4dd",
+                        "on-error-container": "#ffdad6",
+                        "on-primary-fixed": "#002113",
+                        "outline": "#86948a",
+                        "on-secondary-fixed-variant": "#454747",
+                        "surface-container-low": "#161d19",
+                        "on-primary-fixed-variant": "#005236",
+                        "surface-tint": "#4edea3",
+                        "tertiary-fixed-dim": "#ffb3af"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                    "spacing": {
+                        "lg": "48px",
+                        "xs": "8px",
+                        "md": "24px",
+                        "gutter": "24px",
+                        "sm": "16px",
+                        "base": "4px",
+                        "xl": "80px",
+                        "container-max": "1200px"
+                    },
+                    "fontFamily": {
+                        "body-lg": ["Geist"],
+                        "display-lg": ["Libre Caslon Text"],
+                        "headline-lg-mobile": ["Libre Caslon Text"],
+                        "label-sm": ["JetBrains Mono"],
+                        "headline-lg": ["Libre Caslon Text"],
+                        "headline-md": ["Libre Caslon Text"],
+                        "body-md": ["Geist"]
+                    },
+                    "fontSize": {
+                        "body-lg": ["18px", {"lineHeight": "1.6", "fontWeight": "400"}],
+                        "display-lg": ["64px", {"lineHeight": "1.1", "letterSpacing": "-0.02em", "fontWeight": "400"}],
+                        "headline-lg-mobile": ["32px", {"lineHeight": "1.2", "fontWeight": "400"}],
+                        "label-sm": ["12px", {"lineHeight": "1.5", "letterSpacing": "0.05em", "fontWeight": "500"}],
+                        "headline-lg": ["40px", {"lineHeight": "1.2", "letterSpacing": "-0.01em", "fontWeight": "400"}],
+                        "headline-md": ["24px", {"lineHeight": "1.4", "fontWeight": "400"}],
+                        "body-md": ["16px", {"lineHeight": "1.6", "fontWeight": "400"}]
+                    }
+                },
+            },
+        }
+    </script>
+<style>
+        body {
+            background-color: #0e1511;
+            color: #dde4dd;
+            -webkit-font-smoothing: antialiased;
+        }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .card-hover-effect {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .card-hover-effect:hover {
+            border-color: #4edea3;
+            background-color: #1a211d;
+            transform: translateY(-2px);
+        }
+    </style>
+</head>
+<body class="font-body-md text-body-md">
+<!-- Top Navigation Bar -->
+<header class="fixed top-0 w-full z-50 bg-surface border-b border-outline-variant">
+<div class="flex justify-between items-center h-16 px-gutter max-w-container-max mx-auto">
+<div class="font-display-lg text-headline-md text-primary tracking-tight">ONLYRESUME</div>
+<div class="hidden md:flex items-center gap-md">
+<nav class="flex gap-sm">
+<a class="text-on-surface-variant font-body-md text-body-md hover:text-primary transition-colors duration-200" href="#">Explore</a>
+<a class="text-primary font-bold border-b-2 border-primary pb-1" href="#">Directory</a>
+<a class="text-on-surface-variant font-body-md text-body-md hover:text-primary transition-colors duration-200" href="#">Templates</a>
+</nav>
+<div class="flex items-center gap-xs ml-md">
+<button class="px-sm py-base text-secondary font-body-md hover:text-primary transition-all">Log In</button>
+<button class="bg-primary text-on-primary px-sm py-xs font-body-md font-bold rounded-lg hover:opacity-90 active:scale-95 transition-all">Get Started</button>
+</div>
+</div>
+<!-- Mobile Menu Icon -->
+<button class="md:hidden text-primary">
+<span class="material-symbols-outlined">menu</span>
+</button>
+</div>
+</header>
+<main class="pt-xl pb-xl px-gutter max-w-container-max mx-auto">
+<!-- Search Section -->
+<section class="mt-xl mb-xl">
+<div class="flex flex-col gap-md max-w-2xl">
+<h1 class="font-headline-lg text-headline-lg text-on-surface">Find talent</h1>
+<div class="relative">
+<span class="material-symbols-outlined absolute left-sm top-1/2 -translate-y-1/2 text-outline">search</span>
+<input class="w-full bg-surface-container border border-outline-variant px-xl py-sm rounded-lg focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all font-body-lg text-body-lg text-on-surface" placeholder="Search by name, role, or skill..." type="text" value="Senior Product Designer"/>
+</div>
+<div class="flex gap-xs flex-wrap">
+<span class="font-label-sm text-label-sm text-outline px-xs">Filters:</span>
+<button class="flex items-center gap-base font-label-sm text-label-sm bg-surface-container-high border border-outline-variant px-sm py-base rounded-full text-on-surface hover:border-primary transition-all">
+                        Experience <span class="material-symbols-outlined text-[14px]">expand_more</span>
+</button>
+<button class="flex items-center gap-base font-label-sm text-label-sm bg-surface-container-high border border-outline-variant px-sm py-base rounded-full text-on-surface hover:border-primary transition-all">
+                        Location <span class="material-symbols-outlined text-[14px]">expand_more</span>
+</button>
+<button class="flex items-center gap-base font-label-sm text-label-sm bg-surface-container-high border border-outline-variant px-sm py-base rounded-full text-on-surface hover:border-primary transition-all">
+                        Availability <span class="material-symbols-outlined text-[14px]">expand_more</span>
+</button>
+</div>
+</div>
+</section>
+<!-- Search Results Count -->
+<div class="flex justify-between items-end mb-md border-b border-outline-variant pb-xs">
+<span class="font-label-sm text-label-sm text-outline-variant">842 RESULTS FOUND</span>
+<div class="flex gap-xs font-label-sm text-label-sm text-outline">
+<span>Sort by:</span>
+<button class="text-primary font-bold">Relevance</button>
+<button class="hover:text-on-surface">Recent</button>
+</div>
+</div>
+<!-- Results Grid -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-md">
+<!-- Result Card 1 -->
+<div class="card-hover-effect bg-surface-container-low border border-outline-variant p-md flex flex-col gap-sm">
+<div class="flex justify-between items-start">
+<div class="flex gap-sm">
+<img class="w-16 h-16 rounded-full object-cover border border-outline-variant" data-alt="A professional headshot of a creative director in his late 30s with a clean-shaven face and short dark hair. He is wearing a minimalist charcoal turtleneck against a deep emerald green atmospheric background. The lighting is dramatic and moody, with sharp highlights on one side of his face, evoking a high-end editorial aesthetic consistent with luxury fashion magazines." src="https://lh3.googleusercontent.com/aida-public/AB6AXuB13eM3PBN5jCkMz8Pr63YDhbBNiPYgQGdJxbJ5fSlJG2J3Ms6hB6ew7ehXJzWJV-6Y9cHhT6j73g5sLVuSFeGvhxS-H819deh3nI1Gj8-oy2kJQKWuyctQTRhGeQodGV5XAKUmkxXS2K0u-Kd0KQ-RNvZf4k0dXTcIoJCp4XqOKASTZln-Ch7SThaMt342n_vL8sXpJOUZhQyhLOPB_tjBJqzjTjXVFfLSjmg8BflI_z0CfA2SIF9IEF8qloxoE4KBSmobnQ_gZ3jY"/>
+<div>
+<h3 class="font-headline-md text-headline-md text-on-surface">Julian Voss</h3>
+<span class="font-label-sm text-label-sm text-primary">@julianvoss</span>
+</div>
+</div>
+<span class="material-symbols-outlined text-outline hover:text-primary cursor-pointer">bookmark</span>
+</div>
+<p class="text-on-surface-variant font-body-md line-clamp-2">Leading design systems at scale for Fortune 500 companies. Focused on the intersection of motion, accessibility, and architectural precision.</p>
+<div class="flex flex-wrap gap-xs py-base">
+<span class="font-label-sm text-label-sm bg-surface-container-highest text-on-surface-variant px-sm py-base rounded-base">Design Systems</span>
+<span class="font-label-sm text-label-sm bg-surface-container-highest text-on-surface-variant px-sm py-base rounded-base">Framer</span>
+<span class="font-label-sm text-label-sm bg-surface-container-highest text-on-surface-variant px-sm py-base rounded-base">React</span>
+</div>
+<div class="mt-auto pt-sm flex justify-between items-center">
+<div class="flex gap-xs text-outline">
+<span class="material-symbols-outlined text-sm">location_on</span>
+<span class="font-label-sm text-label-sm">Berlin, DE</span>
+</div>
+<button class="border border-outline-variant text-on-surface px-md py-xs font-label-sm hover:bg-primary hover:text-on-primary hover:border-primary transition-all">View Profile</button>
+</div>
+</div>
+<!-- Result Card 2 -->
+<div class="card-hover-effect bg-surface-container-low border border-outline-variant p-md flex flex-col gap-sm">
+<div class="flex justify-between items-start">
+<div class="flex gap-sm">
+<img class="w-16 h-16 rounded-full object-cover border border-outline-variant" data-alt="A high-fashion portrait of a female software engineer with sleek hair and a refined expression. She is wearing an architectural black blazer over a simple top. The setting is a minimalist architectural space with soft, directional light coming from an unseen window, creating long shadows. The color palette is restricted to deep obsidian, crisp whites, and subtle emerald accents, conveying a sense of professional prestige." src="https://lh3.googleusercontent.com/aida-public/AB6AXuALRdyIeb4LF1ZpL2ymmsfpXZclhnOTOljq0LKhQ4nnbsdHEoSLXNLXPB-X3jVlr7VNi9TGCWpy9uvW-eiyprtV8ACgbNdGWaLh07isyxD_0vF5ZQ6FYQTCSERnI_JO0q48q6ELZ53pxRmqCP8Ffc52avqmvPiSb6J0TlBDo1emxvD2byIet7EJNt1d58Za5WOfN3nH7cXBr6Dv49ub8Riq1xPBOm5sJBGajo9Mo5OBi6o_syJrcL7ytEG98Pj3LAUVxEkNgfLNJ4d0"/>
+<div>
+<h3 class="font-headline-md text-headline-md text-on-surface">Elena Soros</h3>
+<span class="font-label-sm text-label-sm text-primary">@elenasoros_ux</span>
+</div>
+</div>
+<span class="material-symbols-outlined text-outline hover:text-primary cursor-pointer">bookmark</span>
+</div>
+<p class="text-on-surface-variant font-body-md line-clamp-2">Ex-Apple Senior Designer currently exploring the boundaries of spatial computing and AI-driven interface paradigms for the next web.</p>
+<div class="flex flex-wrap gap-xs py-base">
+<span class="font-label-sm text-label-sm bg-surface-container-highest text-on-surface-variant px-sm py-base rounded-base">Spatial UI</span>
+<span class="font-label-sm text-label-sm bg-surface-container-highest text-on-surface-variant px-sm py-base rounded-base">Cinema 4D</span>
+<span class="font-label-sm text-label-sm bg-surface-container-highest text-on-surface-variant px-sm py-base rounded-base">WebGL</span>
+</div>
+<div class="mt-auto pt-sm flex justify-between items-center">
+<div class="flex gap-xs text-outline">
+<span class="material-symbols-outlined text-sm">location_on</span>
+<span class="font-label-sm text-label-sm">San Francisco, CA</span>
+</div>
+<button class="border border-outline-variant text-on-surface px-md py-xs font-label-sm hover:bg-primary hover:text-on-primary hover:border-primary transition-all">View Profile</button>
+</div>
+</div>
+<!-- Result Card 3 -->
+<div class="card-hover-effect bg-surface-container-low border border-outline-variant p-md flex flex-col gap-sm">
+<div class="flex justify-between items-start">
+<div class="flex gap-sm">
+<img class="w-16 h-16 rounded-full object-cover border border-outline-variant" data-alt="A sophisticated editorial headshot of a male executive in a bespoke navy suit. The image is captured in a minimalist studio with soft, diffused lighting that creates a gentle glow on his features. The background is a textured dark wall that adds depth without distraction. The overall style is clean, sharp, and confident, using a palette of deep blues, charcoal, and a hint of vibrant emerald light in the reflections." src="https://lh3.googleusercontent.com/aida-public/AB6AXuD33BefwOVaLcoyrC5SBTQI8kIHhAJLTg22tmgwJi7BZvl8xsSpZJ8fRAqm413Tp37qgqvdhldZJuSKWX1JIsWDHOZjW6an6Rp9NAtRTTYnqcWSL90AWrf49j26Ep90KKxzAs2mBS7nZVn2FjDeKcQqWKehG71N9n80hWjOV4Lq9u79kslIvpvPN7zBZ80m7e6L-rzYhaf5-T584lXRR_qvABn6TE8GL2Ye5gThKgXRyW2FB5CrTC5lXVb8NO8Bv44pREZ_HS6UQfeE"/>
+<div>
+<h3 class="font-headline-md text-headline-md text-on-surface">Marcus Thorne</h3>
+<span class="font-label-sm text-label-sm text-primary">@m_thorne</span>
+</div>
+</div>
+<span class="material-symbols-outlined text-outline hover:text-primary cursor-pointer">bookmark</span>
+</div>
+<p class="text-on-surface-variant font-body-md line-clamp-2">Specializing in minimalist fintech interfaces that prioritize clarity and trust. 12+ years experience building financial dashboards for global markets.</p>
+<div class="flex flex-wrap gap-xs py-base">
+<span class="font-label-sm text-label-sm bg-surface-container-highest text-on-surface-variant px-sm py-base rounded-base">Fintech</span>
+<span class="font-label-sm text-label-sm bg-surface-container-highest text-on-surface-variant px-sm py-base rounded-base">Data Viz</span>
+<span class="font-label-sm text-label-sm bg-surface-container-highest text-on-surface-variant px-sm py-base rounded-base">Product Strategy</span>
+</div>
+<div class="mt-auto pt-sm flex justify-between items-center">
+<div class="flex gap-xs text-outline">
+<span class="material-symbols-outlined text-sm">location_on</span>
+<span class="font-label-sm text-label-sm">London, UK</span>
+</div>
+<button class="border border-outline-variant text-on-surface px-md py-xs font-label-sm hover:bg-primary hover:text-on-primary hover:border-primary transition-all">View Profile</button>
+</div>
+</div>
+<!-- Result Card 4 -->
+<div class="card-hover-effect bg-surface-container-low border border-outline-variant p-md flex flex-col gap-sm">
+<div class="flex justify-between items-start">
+<div class="flex gap-sm">
+<img class="w-16 h-16 rounded-full object-cover border border-outline-variant" data-alt="A professional and elegant portrait of a female creative lead with a warm smile. She is dressed in a minimalist cream-colored silk blouse, set against a dark, moody office interior with soft bokeh from distant city lights. The lighting is flattering and high-end, highlighting her confidence. The aesthetic is modern and professional, with a refined color palette of deep greens and soft neutral tones." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBfJOtMen7NyNJo373XGRPx3dGiyvngcpkMbqwKnetwTFefs8MXATNxZ-T4kXna09JyeXOB4-tHBt3xDT_Ryn2nLmqw3zpWM-VyenMD6DJyaKS2qHtHMcNuXpZIxmi2gOOR2CkxmFz3UbDkGLBlXypXEbUAA2Jgj2tuohyThzetGsJYWuYL_ig_Habu0l2UEbK_X_PGItx4IZKz763FpKx13K03771EK48XZ6MaCtRB-j3RXBaOmA2ewpL8f1sWbkbnBFO8QuWMXNa1"/>
+<div>
+<h3 class="font-headline-md text-headline-md text-on-surface">Sarah Jenkins</h3>
+<span class="font-label-sm text-label-sm text-primary">@sjenkins_design</span>
+</div>
+</div>
+<span class="material-symbols-outlined text-outline hover:text-primary cursor-pointer">bookmark</span>
+</div>
+<p class="text-on-surface-variant font-body-md line-clamp-2">Creative Lead at Vercel. Crafting digital experiences that bridge the gap between human intuition and machine precision.</p>
+<div class="flex flex-wrap gap-xs py-base">
+<span class="font-label-sm text-label-sm bg-surface-container-highest text-on-surface-variant px-sm py-base rounded-base">Branding</span>
+<span class="font-label-sm text-label-sm bg-surface-container-highest text-on-surface-variant px-sm py-base rounded-base">Typography</span>
+<span class="font-label-sm text-label-sm bg-surface-container-highest text-on-surface-variant px-sm py-base rounded-base">Tailwind CSS</span>
+</div>
+<div class="mt-auto pt-sm flex justify-between items-center">
+<div class="flex gap-xs text-outline">
+<span class="material-symbols-outlined text-sm">location_on</span>
+<span class="font-label-sm text-label-sm">Remote</span>
+</div>
+<button class="border border-outline-variant text-on-surface px-md py-xs font-label-sm hover:bg-primary hover:text-on-primary hover:border-primary transition-all">View Profile</button>
+</div>
+</div>
+</div>
+<!-- Pagination -->
+<div class="mt-xl flex justify-center items-center gap-md">
+<button class="flex items-center gap-xs text-outline hover:text-primary transition-all">
+<span class="material-symbols-outlined">arrow_back</span>
+<span class="font-label-sm text-label-sm">PREVIOUS</span>
+</button>
+<div class="flex gap-sm font-label-sm text-label-sm">
+<span class="text-primary font-bold">01</span>
+<span class="text-outline hover:text-on-surface cursor-pointer">02</span>
+<span class="text-outline hover:text-on-surface cursor-pointer">03</span>
+<span class="text-outline">...</span>
+<span class="text-outline hover:text-on-surface cursor-pointer">24</span>
+</div>
+<button class="flex items-center gap-xs text-outline hover:text-primary transition-all">
+<span class="font-label-sm text-label-sm">NEXT</span>
+<span class="material-symbols-outlined">arrow_forward</span>
+</button>
+</div>
+</main>
+<!-- Footer -->
+<footer class="w-full py-xl bg-surface-container-lowest border-t border-outline-variant">
+<div class="flex flex-col md:flex-row justify-between items-center px-gutter max-w-container-max mx-auto gap-md">
+<div class="flex flex-col gap-xs items-center md:items-start">
+<div class="font-display-lg text-headline-md text-on-surface">ONLYRESUME</div>
+<p class="font-label-sm text-label-sm text-on-surface-variant">© 2024 ONLYRESUME. All rights reserved.</p>
+</div>
+<div class="flex gap-lg flex-wrap justify-center">
+<a class="font-label-sm text-label-sm text-on-surface-variant hover:text-on-surface underline transition-all" href="#">Privacy Policy</a>
+<a class="font-label-sm text-label-sm text-on-surface-variant hover:text-on-surface underline transition-all" href="#">Terms of Service</a>
+<a class="font-label-sm text-label-sm text-on-surface-variant hover:text-on-surface underline transition-all" href="#">Contact</a>
+<a class="font-label-sm text-label-sm text-on-surface-variant hover:text-on-surface underline transition-all" href="#">Press Kit</a>
+</div>
+</div>
+</footer>
+<script>
+        // Micro-interaction for result cards
+        document.querySelectorAll('.card-hover-effect').forEach(card => {
+            card.addEventListener('mouseenter', () => {
+                // Subtle scale or interaction could go here
+            });
+        });
+
+        // Floating Action Button (FAB) Suppression check
+        // As per mandate: suppress FAB on Search/Results pages
+    </script>
+</body></html>

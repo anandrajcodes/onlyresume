@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>ONLYRESUME — The Professional Identity Anchor</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:wght@400;700&amp;family=Geist:wght@300;400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "primary-container": "#10b981",
+                        "secondary-container": "#454747",
+                        "secondary": "#c6c6c7",
+                        "surface-container-high": "#242c27",
+                        "on-surface": "#dde4dd",
+                        "surface-container-highest": "#2f3632",
+                        "on-tertiary-fixed": "#410005",
+                        "secondary-fixed": "#e2e2e2",
+                        "surface": "#0e1511",
+                        "on-primary": "#003824",
+                        "on-error": "#690005",
+                        "error-container": "#93000a",
+                        "inverse-surface": "#dde4dd",
+                        "on-tertiary-fixed-variant": "#842225",
+                        "on-secondary-fixed": "#1a1c1c",
+                        "tertiary-container": "#fc7c78",
+                        "inverse-primary": "#006c49",
+                        "surface-variant": "#2f3632",
+                        "primary-fixed": "#6ffbbe",
+                        "on-surface-variant": "#bbcabf",
+                        "surface-container": "#1a211d",
+                        "secondary-fixed-dim": "#c6c6c7",
+                        "primary-fixed-dim": "#4edea3",
+                        "on-tertiary-container": "#711419",
+                        "tertiary": "#ffb3af",
+                        "background": "#0e1511",
+                        "error": "#ffb4ab",
+                        "inverse-on-surface": "#2b322d",
+                        "outline-variant": "#3c4a42",
+                        "tertiary-fixed": "#ffdad7",
+                        "surface-container-lowest": "#09100c",
+                        "on-secondary": "#2f3131",
+                        "on-secondary-container": "#b4b5b5",
+                        "surface-dim": "#0e1511",
+                        "on-tertiary": "#650911",
+                        "primary": "#4edea3",
+                        "surface-bright": "#343b36",
+                        "on-primary-container": "#00422b",
+                        "on-background": "#dde4dd",
+                        "on-error-container": "#ffdad6",
+                        "on-primary-fixed": "#002113",
+                        "outline": "#86948a",
+                        "on-secondary-fixed-variant": "#454747",
+                        "surface-container-low": "#161d19",
+                        "on-primary-fixed-variant": "#005236",
+                        "surface-tint": "#4edea3",
+                        "tertiary-fixed-dim": "#ffb3af"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                    "spacing": {
+                        "lg": "48px",
+                        "xs": "8px",
+                        "md": "24px",
+                        "gutter": "24px",
+                        "sm": "16px",
+                        "base": "4px",
+                        "xl": "80px",
+                        "container-max": "1200px"
+                    },
+                    "fontFamily": {
+                        "body-lg": ["Geist"],
+                        "display-lg": ["Libre Caslon Text"],
+                        "headline-lg-mobile": ["Libre Caslon Text"],
+                        "label-sm": ["JetBrains Mono"],
+                        "headline-lg": ["Libre Caslon Text"],
+                        "headline-md": ["Libre Caslon Text"],
+                        "body-md": ["Geist"]
+                    },
+                    "fontSize": {
+                        "body-lg": ["18px", {"lineHeight": "1.6", "fontWeight": "400"}],
+                        "display-lg": ["64px", {"lineHeight": "1.1", "letterSpacing": "-0.02em", "fontWeight": "400"}],
+                        "headline-lg-mobile": ["32px", {"lineHeight": "1.2", "fontWeight": "400"}],
+                        "label-sm": ["12px", {"lineHeight": "1.5", "letterSpacing": "0.05em", "fontWeight": "500"}],
+                        "headline-lg": ["40px", {"lineHeight": "1.2", "letterSpacing": "-0.01em", "fontWeight": "400"}],
+                        "headline-md": ["24px", {"lineHeight": "1.4", "fontWeight": "400"}],
+                        "body-md": ["16px", {"lineHeight": "1.6", "fontWeight": "400"}]
+                    }
+                },
+            },
+        }
+    </script>
+<style>
+        body { background-color: #0e1511; color: #dde4dd; }
+        .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 24; }
+        .editorial-border { border: 1px solid #2f3632; }
+        .glass-surface { background: rgba(14, 21, 17, 0.8); backdrop-filter: blur(12px); }
+        .paper-preview { background-color: #FFFFFF; color: #000000; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+    </style>
+</head>
+<body class="font-body-md text-body-md overflow-x-hidden">
+<!-- TopNavBar -->
+<nav class="fixed top-0 w-full z-50 bg-surface dark:bg-surface border-b border-outline-variant flat no shadows">
+<div class="flex justify-between items-center h-16 px-gutter max-w-container-max mx-auto">
+<div class="font-display-lg text-headline-md text-primary dark:text-primary tracking-tight">ONLYRESUME</div>
+<div class="hidden md:flex items-center gap-md">
+<a class="text-primary font-bold border-b-2 border-primary pb-1 font-body-md text-body-md" href="#">Home</a>
+<a class="text-on-surface-variant font-body-md text-body-md hover:text-primary transition-colors duration-200" href="#">Directory</a>
+<a class="text-on-surface-variant font-body-md text-body-md hover:text-primary transition-colors duration-200" href="#">Enterprise</a>
+</div>
+<div class="flex items-center gap-sm">
+<button class="text-on-surface-variant font-body-md text-body-md hover:text-on-surface transition-all px-4 py-2">Log In</button>
+<button class="bg-primary text-on-primary font-medium px-6 py-2 rounded-lg hover:opacity-90 active:scale-95 transition-all">Get Started</button>
+</div>
+</div>
+</nav>
+<!-- Hero Section -->
+<header class="relative pt-xl pb-xl md:pt-[160px] md:pb-[120px] px-gutter overflow-hidden">
+<div class="max-w-container-max mx-auto text-center relative z-10">
+<div class="mb-lg inline-block animate-fade-in">
+<img alt="ONLYRESUME Logo" class="h-32 w-32 md:h-48 md:w-48 mx-auto object-contain" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAF02GK_CmjZCC7JZAyM9urzaJwtCggGY6zZ8xg09833lfqs7Au1ajUTkqhD897ftD0T9XjjqqHvh8XpUYd7-j-M_lcx7o30s1jmSJ2U_zk-oTmW1E_qaggorKK6au9Aeo9mjCLpDSCzRzhSmwLBOlqxx_7qxuQjwXoPdG6Md7c80AAewtNGeioLqqZQ7dntoLdVb7K-ByREiQf0oGxojyVNmnTAObekQo_sZjTE6PcDKNglOQInxhodCwAFky7rR9CyZFNxCMKmY3N"/>
+</div>
+<h1 class="font-display-lg text-headline-lg-mobile md:text-display-lg mb-md max-w-4xl mx-auto">
+                One Username. One Resume. <br class="hidden md:block"/> <span class="text-primary">One Link.</span>
+</h1>
+<p class="font-body-lg text-on-surface-variant max-w-2xl mx-auto mb-lg">
+                The definitive platform for professional excellence. A single, curated destination for your career achievements, designed with editorial precision.
+            </p>
+<div class="max-w-xl mx-auto mb-xl relative group">
+<div class="absolute inset-y-0 left-4 flex items-center pointer-events-none">
+<span class="material-symbols-outlined text-outline">search</span>
+</div>
+<input class="w-full bg-surface-container-low border border-outline-variant py-4 pl-12 pr-4 rounded-xl focus:border-primary focus:ring-1 focus:ring-primary transition-all font-body-md text-body-md" placeholder="Find a professional (e.g. @alexvance)" type="text"/>
+<div class="absolute right-2 top-2">
+<button class="bg-surface-container-highest px-4 py-2 rounded-lg text-primary text-label-sm font-label-sm">SEARCH</button>
+</div>
+</div>
+<div class="flex flex-col md:flex-row items-center justify-center gap-md">
+<button class="w-full md:w-auto bg-primary text-on-primary px-8 py-4 rounded-lg font-medium text-lg hover:shadow-[0_0_20px_rgba(78,222,163,0.3)] transition-all">
+                    Create Profile
+                </button>
+<button class="w-full md:w-auto border border-outline-variant text-on-surface px-8 py-4 rounded-lg font-medium text-lg hover:bg-surface-container-high transition-all">
+                    Explore Profiles
+                </button>
+</div>
+</div>
+<!-- Atmospheric Glow -->
+<div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-primary/10 blur-[120px] rounded-full pointer-events-none -z-10"></div>
+</header>
+<!-- How It Works (Bento Grid Style) -->
+<section class="py-xl px-gutter bg-surface-container-lowest">
+<div class="max-w-container-max mx-auto">
+<div class="flex flex-col md:flex-row justify-between items-end mb-xl gap-md">
+<div class="max-w-xl">
+<span class="font-label-sm text-primary uppercase tracking-widest mb-sm block">The Blueprint</span>
+<h2 class="font-display-lg text-headline-lg">Simplicity by design.</h2>
+</div>
+<div class="text-on-surface-variant font-body-md">
+                    Three steps to professional permanence.
+                </div>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-md">
+<div class="editorial-border bg-surface-container p-md hover:border-primary transition-colors group">
+<span class="font-label-sm text-outline-variant group-hover:text-primary transition-colors">01.</span>
+<h3 class="font-headline-md mt-sm mb-md">Claim your handle.</h3>
+<p class="text-on-surface-variant">Secure your unique URL. One name that stays with you throughout your entire career journey.</p>
+</div>
+<div class="editorial-border bg-surface-container p-md hover:border-primary transition-colors group">
+<span class="font-label-sm text-outline-variant group-hover:text-primary transition-colors">02.</span>
+<h3 class="font-headline-md mt-sm mb-md">Curate your craft.</h3>
+<p class="text-on-surface-variant">Import your history or build from scratch. Our editor ensures every line reflects absolute quality.</p>
+</div>
+<div class="editorial-border bg-surface-container p-md hover:border-primary transition-colors group">
+<span class="font-label-sm text-outline-variant group-hover:text-primary transition-colors">03.</span>
+<h3 class="font-headline-md mt-sm mb-md">Publish &amp; Prosper.</h3>
+<p class="text-on-surface-variant">Go live with a single click. Share a beautiful, print-ready, SEO-optimized professional landing page.</p>
+</div>
+</div>
+</div>
+</section>
+<!-- Featured Profiles -->
+<section class="py-xl px-gutter">
+<div class="max-w-container-max mx-auto">
+<h2 class="font-display-lg text-headline-lg mb-xl text-center">Featured Professionals</h2>
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-lg">
+<!-- Profile Card 1 -->
+<div class="group cursor-pointer">
+<div class="aspect-[3/4] overflow-hidden mb-md bg-surface-container-high rounded-xl relative">
+<img class="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-700" data-alt="A sophisticated professional portrait of a male architect in a minimal, high-contrast studio setting. The lighting is dramatic and moody, reflecting a luxury obsidian brand aesthetic. He wears a charcoal turtleneck, looking directly into the camera with quiet confidence. The background is a soft, deep green gradient that matches the emerald brand accents." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCN0v5hessWb7Z5tf5ajD_Pmxorok9ecroHb0jj5byVh_9T3701Wx6ZZh7-vA1UTDuITNWuaUC2E5trPW8Z2vWRtyPBoNA95ECkY3QpsH3Utb3CjguPlP6NAFiallVj8jambcz0JsesHOOjJa-wEhaoC4su0VCaJykyqDoWKgg-9sHIp6f4G4vN1ngWmGfWSWyUmqk0TKi-FnwuKrJvtVPmzeinm2ItEhotdJ9Ysl2VQShN34b6Ga6ayitx4hmj2fSOc49JrORG5tCQ"/>
+<div class="absolute inset-0 bg-gradient-to-t from-background via-transparent to-transparent opacity-60"></div>
+<div class="absolute bottom-4 left-4">
+<span class="bg-primary/20 text-primary text-[10px] px-2 py-1 rounded-full font-label-sm">DESIGN DIRECTOR</span>
+</div>
+</div>
+<h4 class="font-headline-md">Julian Sterling</h4>
+<p class="text-on-surface-variant font-label-sm mt-xs">@sterling.arch</p>
+</div>
+<!-- Profile Card 2 -->
+<div class="group cursor-pointer">
+<div class="aspect-[3/4] overflow-hidden mb-md bg-surface-container-high rounded-xl relative">
+<img class="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-700" data-alt="A professional studio headshot of a female software executive with a modern, high-fashion editorial feel. Her expression is focused and intelligent. She is positioned against a clean, obsidian black background with sharp directional lighting. The color palette is strictly black and white with a subtle emerald glow on the edge of her silhouette, aligning with a premium technical aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuClES3eU29PABfB_JH7ZlZnLzHG1UdQT3xYiG2zkIB4GjVEHJ1NpcLEzmqtWVORXuidUm8qO1WlpBfbB30yVav-f50u7fD531rKEMb-zkofzkIHixNqUQ91ecXBnkCgAzIMFoTjKP29u00BTcjm9jCJZieNuUS8tRNiOR5jlEZ8aOvvDgHoBv4QrwFmXOMbOKScf_CeWs_XGauSaN-vlOBv6MVvBFBUEq2WPbPIs_T5eYxX5BlACgxZWaHU1O-wvInbwG4Af-XZs4JY"/>
+<div class="absolute inset-0 bg-gradient-to-t from-background via-transparent to-transparent opacity-60"></div>
+<div class="absolute bottom-4 left-4">
+<span class="bg-primary/20 text-primary text-[10px] px-2 py-1 rounded-full font-label-sm">SWE LEAD</span>
+</div>
+</div>
+<h4 class="font-headline-md">Elena Rodriguez</h4>
+<p class="text-on-surface-variant font-label-sm mt-xs">@elena.dev</p>
+</div>
+<!-- Profile Card 3 -->
+<div class="group cursor-pointer">
+<div class="aspect-[3/4] overflow-hidden mb-md bg-surface-container-high rounded-xl relative">
+<img class="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-700" data-alt="Portrait of a young male entrepreneur in a minimalist office setting with floor-to-ceiling windows showing a blurred city skyline at dusk. The lighting is cool-toned with a soft green key light highlighting his professional attire. The overall mood is prestigious and ambitious, following a modern luxury magazine visual style with deep black shadows and crisp textures." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCYpyq8e8u1K2Pz-SrypMOhNLIG94WvcAWqXKsfiRzkGT97LTyiJdhLuxUIwcRhs07jQ8zved6J3fiQ-Yr-BCd3zUCbRiQnIfPqoGYtstiJyU5AsxZx2z-icKOQkqLq-LAJx_Fy1YQtrwgTrgyj7LMcegmRPm6AfYJhTWNoTEMzrRHj5Cl-40Wmh45JBgUxjeDpmFxfSAFF1fKS2MWmVEXYV4eB1wPjDOPKIScVFS8q29E2VLKf6iERLNyk-6kjNN5a_DFVx02TJjeU"/>
+<div class="absolute inset-0 bg-gradient-to-t from-background via-transparent to-transparent opacity-60"></div>
+<div class="absolute bottom-4 left-4">
+<span class="bg-primary/20 text-primary text-[10px] px-2 py-1 rounded-full font-label-sm">FOUNDER</span>
+</div>
+</div>
+<h4 class="font-headline-md">Marcus Thorne</h4>
+<p class="text-on-surface-variant font-label-sm mt-xs">@mthorne</p>
+</div>
+</div>
+</div>
+</section>
+<!-- Benefits (Minimalist List) -->
+<section class="py-xl px-gutter bg-surface-container">
+<div class="max-w-container-max mx-auto">
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-xl items-center">
+<div>
+<h2 class="font-display-lg text-headline-lg mb-lg">Designed for the <br/> 1% of talent.</h2>
+<ul class="space-y-md">
+<li class="flex items-start gap-md pb-md border-b border-outline-variant">
+<span class="material-symbols-outlined text-primary mt-1">verified</span>
+<div>
+<h4 class="font-bold text-lg">Verified Identity</h4>
+<p class="text-on-surface-variant">A permanent professional anchor that link-in-bios can't replicate.</p>
+</div>
+</li>
+<li class="flex items-start gap-md pb-md border-b border-outline-variant">
+<span class="material-symbols-outlined text-primary mt-1">print</span>
+<div>
+<h4 class="font-bold text-lg">Editorial Typography</h4>
+<p class="text-on-surface-variant">Automatically formatted using high-end serif and mono typefaces.</p>
+</div>
+</li>
+<li class="flex items-start gap-md pb-md border-b border-outline-variant">
+<span class="material-symbols-outlined text-primary mt-1">insights</span>
+<div>
+<h4 class="font-bold text-lg">Engagement Analytics</h4>
+<p class="text-on-surface-variant">Deep insights into who is viewing your profile and where they come from.</p>
+</div>
+</li>
+</ul>
+</div>
+<div class="relative">
+<div class="paper-preview p-xl rounded-none aspect-[1/1.41] transform rotate-2 hover:rotate-0 transition-transform duration-500 max-w-md mx-auto">
+<div class="border-b-2 border-black pb-md mb-md">
+<h2 class="font-display-lg text-3xl uppercase tracking-tighter">Alexander Vance</h2>
+<p class="font-label-sm text-black/60">PRODUCT DESIGNER • NEW YORK, NY</p>
+</div>
+<div class="space-y-md">
+<div class="h-4 bg-black/5 w-full"></div>
+<div class="h-4 bg-black/5 w-5/6"></div>
+<div class="h-4 bg-black/5 w-4/6"></div>
+<div class="mt-lg pt-md border-t border-black/10">
+<div class="grid grid-cols-2 gap-sm">
+<div class="h-20 bg-black/5"></div>
+<div class="h-20 bg-black/5"></div>
+</div>
+</div>
+</div>
+</div>
+<div class="absolute -bottom-10 -right-10 hidden md:block">
+<div class="bg-primary p-md rounded-xl text-on-primary font-bold shadow-xl">
+                            Live Preview
+                        </div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Footer -->
+<footer class="w-full py-xl bg-surface-container-lowest dark:bg-surface-container-lowest border-t border-outline-variant">
+<div class="flex flex-col md:flex-row justify-between items-center px-gutter max-w-container-max mx-auto gap-md">
+<div class="text-left">
+<div class="font-display-lg text-headline-md text-on-surface mb-xs">ONLYRESUME</div>
+<p class="text-on-surface-variant font-label-sm">© 2024 ONLYRESUME. All rights reserved.</p>
+</div>
+<div class="flex flex-wrap justify-center gap-md">
+<a class="text-on-surface-variant font-label-sm hover:text-on-surface underline transition-all" href="#">Privacy Policy</a>
+<a class="text-on-surface-variant font-label-sm hover:text-on-surface underline transition-all" href="#">Terms of Service</a>
+<a class="text-on-surface-variant font-label-sm hover:text-on-surface underline transition-all" href="#">Contact</a>
+<a class="text-on-surface-variant font-label-sm hover:text-on-surface underline transition-all" href="#">Press Kit</a>
+</div>
+<div class="flex gap-sm">
+<div class="w-10 h-10 rounded-full bg-surface-container border border-outline-variant flex items-center justify-center hover:border-primary transition-colors cursor-pointer">
+<span class="material-symbols-outlined text-[18px]">public</span>
+</div>
+<div class="w-10 h-10 rounded-full bg-surface-container border border-outline-variant flex items-center justify-center hover:border-primary transition-colors cursor-pointer">
+<span class="material-symbols-outlined text-[18px]">share</span>
+</div>
+</div>
+</div>
+</footer>
+<script>
+        // Subtle parallax and reveal effects
+        document.addEventListener('DOMContentLoaded', () => {
+            const observerOptions = {
+                threshold: 0.1
+            };
+
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('opacity-100');
+                        entry.target.classList.remove('translate-y-10');
+                    }
+                });
+            }, observerOptions);
+
+            document.querySelectorAll('section, .group').forEach(el => {
+                el.classList.add('transition-all', 'duration-1000', 'opacity-0', 'translate-y-10');
+                observer.observe(el);
+            });
+            
+            // Immediate reveal for hero
+            const hero = document.querySelector('header');
+            hero.classList.remove('opacity-0', 'translate-y-10');
+            hero.classList.add('opacity-100');
+        });
+    </script>
+</body></html>
