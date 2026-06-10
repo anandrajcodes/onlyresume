@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { AuthContext } from '../context/AuthContext';
 
 const Dashboard = () => {
-  const { user, logout } = useContext(AuthContext);
+  const { user, loading, logout } = useContext(AuthContext);
   const navigate = useNavigate();
 
   const handleLogout = () => {
@@ -11,17 +11,36 @@ const Dashboard = () => {
     navigate('/login');
   };
 
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <p className="text-on-surface-variant font-body-md">Loading...</p>
+      </div>
+    );
+  }
+
+  // Calculate profile completion
+  const completionFields = [
+    !!user?.name,
+    !!user?.bio,
+    user?.skills?.length > 0,
+    !!user?.resumeUrl,
+  ];
+  const completionPct = Math.round((completionFields.filter(Boolean).length / completionFields.length) * 100);
+
   return (
     <div className="min-h-screen bg-background text-on-background font-body-md flex">
-      {/* SideNavBar (The Anchor) */}
-      <aside className="h-screen w-64 fixed left-0 top-0 bg-surface-container dark:bg-surface-container border-r border-outline-variant flex flex-col py-md z-40 hidden md:flex">
+      {/* SideNavBar */}
+      <aside className="h-screen w-64 fixed left-0 top-0 bg-surface-container dark:bg-surface-container border-r border-outline-variant flex-col py-md z-40 hidden md:flex">
         <div className="px-gutter mb-xl">
           <Link to="/" className="font-display-lg text-headline-md text-primary">ONLYRESUME</Link>
         </div>
         
         <div className="px-gutter mb-lg">
           <div className="flex items-center gap-3 mb-base">
-            <img alt="User avatar" className="w-10 h-10 rounded-full grayscale border border-outline object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAn998FRH2MLf6cyWy0f-ngzQNb-tNw5nxrFvzlkj9sKzW-Qs_u7IRd63nF9ADZu3J9ZefKZWyMWgtdk_J5640B0-i9AmtHUDPRirkYOxXpThvFa2YrMnXBBmI37yw66FhtHon-7nvlNSUDId6u0JpPFlEQd3la5elfx7WDZotpIl8czSm5TaZoT_Z1VelTfG_BnjezmYIigjIrI4wYuB95dm6UzA4IsurLTPUbRJjPpF7UbB0SK2d8pl6KR2ldm1RTYQjHbubKBzt-" />
+            <div className="w-10 h-10 rounded-full bg-surface-container-highest flex items-center justify-center border border-outline text-primary font-bold">
+              {user?.username?.charAt(0).toUpperCase()}
+            </div>
             <div>
               <p className="font-body-md font-bold text-on-surface capitalize">{user?.username || 'User'}</p>
               <p className="font-label-sm text-primary uppercase">Member</p>
@@ -30,10 +49,10 @@ const Dashboard = () => {
         </div>
 
         <nav className="flex-grow">
-          <Link className="bg-surface-container-highest text-primary border-r-4 border-primary px-4 py-3 flex items-center gap-3 transition-all ease-in-out duration-150" to="/dashboard">
+          <span className="bg-surface-container-highest text-primary border-r-4 border-primary px-4 py-3 flex items-center gap-3 transition-all ease-in-out duration-150">
             <span className="material-symbols-outlined">dashboard</span>
             <span className="font-body-md">Dashboard</span>
-          </Link>
+          </span>
           <Link className="text-on-surface-variant px-4 py-3 flex items-center gap-3 hover:bg-surface-container-high hover:text-on-surface transition-all ease-in-out duration-150" to="/upload-resume">
             <span className="material-symbols-outlined">description</span>
             <span className="font-body-md">My Resume</span>
@@ -61,7 +80,7 @@ const Dashboard = () => {
       </aside>
 
       {/* Main Content Canvas */}
-      <main className="md:ml-64 flex-grow min-h-screen px-gutter py-xl bg-surface flex flex-col">
+      <main className="md:ml-64 flex-grow min-h-screen px-gutter py-xl bg-surface flex flex-col pb-20 md:pb-0">
         <div className="max-w-container-max mx-auto w-full flex-grow">
           {/* Header Section */}
           <header className="flex flex-col md:flex-row justify-between items-start md:items-end gap-md mb-xl">
@@ -86,12 +105,12 @@ const Dashboard = () => {
               <div className="flex justify-between items-start mb-lg">
                 <div>
                   <h3 className="font-headline-md text-on-surface mb-base">Profile Completion</h3>
-                  <p className="text-on-surface-variant">Complete your profile to unlock premium analytics.</p>
+                  <p className="text-on-surface-variant">Complete your profile to stand out to recruiters.</p>
                 </div>
-                <span className="text-headline-md font-display-lg text-primary">75%</span>
+                <span className="text-headline-md font-display-lg text-primary">{completionPct}%</span>
               </div>
               <div className="w-full h-1 bg-surface-container-highest rounded-full overflow-hidden">
-                <div className="h-full bg-primary" style={{ width: "75%" }}></div>
+                <div className="h-full bg-primary transition-all duration-500" style={{ width: `${completionPct}%` }}></div>
               </div>
               <div className="mt-md flex gap-sm">
                 <Link to="/edit-profile" className="font-label-sm text-primary flex items-center gap-1 hover:underline">
@@ -100,62 +119,117 @@ const Dashboard = () => {
               </div>
             </div>
 
-            {/* Status Card */}
+            {/* Resume Status Card */}
             <div className="col-span-12 md:col-span-4 bg-surface-container-low border border-outline-variant rounded-xl p-lg flex flex-col items-center justify-center text-center shadow-lg">
               <div className="w-16 h-16 rounded-full bg-surface-container-highest flex items-center justify-center mb-md">
-                <span className="material-symbols-outlined text-primary text-[32px]" style={{ fontVariationSettings: "'FILL' 1" }}>check_circle</span>
+                {user?.resumeUrl ? (
+                  <span className="material-symbols-outlined text-primary text-[32px]" style={{ fontVariationSettings: "'FILL' 1" }}>check_circle</span>
+                ) : (
+                  <span className="material-symbols-outlined text-on-surface-variant text-[32px]">upload_file</span>
+                )}
               </div>
               <p className="font-label-sm text-on-surface-variant uppercase mb-base">Resume Status</p>
-              <h3 className="font-headline-md text-on-surface">Active</h3>
+              <h3 className="font-headline-md text-on-surface">{user?.resumeUrl ? 'Uploaded' : 'Not Uploaded'}</h3>
+              {!user?.resumeUrl && (
+                <Link to="/upload-resume" className="mt-md font-label-sm text-primary hover:underline">Upload Now</Link>
+              )}
             </div>
 
             {/* Stats: Views */}
             <div className="col-span-12 md:col-span-6 bg-surface-container-low border border-outline-variant rounded-xl p-lg shadow-lg">
               <div className="flex items-center gap-xs text-on-surface-variant mb-md">
                 <span className="material-symbols-outlined">visibility</span>
-                <span className="font-label-sm uppercase">Total Views</span>
+                <span className="font-label-sm uppercase">Total Profile Views</span>
               </div>
               <div className="flex items-baseline gap-xs">
-                <span className="text-display-lg font-display-lg text-on-surface">1.2k</span>
-                <span className="text-primary font-label-sm">+12%</span>
+                <span className="text-display-lg font-display-lg text-on-surface">{user?.views?.toLocaleString() || 0}</span>
               </div>
             </div>
 
-            {/* Stats: Downloads */}
+            {/* Quick Links */}
             <div className="col-span-12 md:col-span-6 bg-surface-container-low border border-outline-variant rounded-xl p-lg shadow-lg">
               <div className="flex items-center gap-xs text-on-surface-variant mb-md">
-                <span className="material-symbols-outlined">download</span>
-                <span className="font-label-sm uppercase">Downloads</span>
+                <span className="material-symbols-outlined">link</span>
+                <span className="font-label-sm uppercase">Quick Links</span>
               </div>
-              <div className="flex items-baseline gap-xs">
-                <span className="text-display-lg font-display-lg text-on-surface">450</span>
-                <span className="text-primary font-label-sm">+5%</span>
+              <div className="flex flex-col gap-sm">
+                <Link to="/upload-resume" className="text-primary font-body-md hover:underline flex items-center gap-xs">
+                  <span className="material-symbols-outlined text-sm">description</span> Upload / Update Resume
+                </Link>
+                <Link to="/edit-profile" className="text-primary font-body-md hover:underline flex items-center gap-xs">
+                  <span className="material-symbols-outlined text-sm">edit</span> Edit Profile
+                </Link>
+                <Link to={`/${user?.username}`} className="text-primary font-body-md hover:underline flex items-center gap-xs">
+                  <span className="material-symbols-outlined text-sm">open_in_new</span> View Public Profile
+                </Link>
               </div>
             </div>
-          </div>
+               </div>
+
+          {user?.resumeUrl && (
+            <div className="mt-md bg-surface-container-low border border-outline-variant rounded-xl overflow-hidden shadow-lg">
+              <div className="p-md border-b border-outline-variant flex justify-between items-center bg-surface-container-high">
+                <div className="flex items-center gap-xs">
+                  <span className="material-symbols-outlined text-primary">
+                    description
+                  </span>
+                  <span className="font-label-sm text-on-surface">
+                    {user.resumeOriginalName || "My Resume"}
+                  </span>
+                </div>
+
+                <div className="flex gap-sm">
+                  <a
+                    href={user.resumeUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-label-sm text-primary hover:underline flex items-center gap-xs"
+                  >
+                    <span className="material-symbols-outlined text-sm">
+                      open_in_new
+                    </span>
+                    Open
+                  </a>
+
+                  <a
+                    href={user.resumeUrl}
+                    download={user.resumeOriginalName || "resume.pdf"}
+                    className="font-label-sm text-primary hover:underline flex items-center gap-xs"
+                  >
+                    <span className="material-symbols-outlined text-sm">
+                      download
+                    </span>
+                    Download
+                  </a>
+                </div>
+              </div>
+
+              <iframe
+                src={`https://docs.google.com/viewer?url=${encodeURIComponent(
+                  user.resumeUrl
+                )}&embedded=true`}
+                className="w-full h-[500px]"
+                title="Resume Preview"
+              />
+            </div>
+          )}
         </div>
 
         <footer className="w-full mt-xl pt-xl border-t border-outline-variant">
           <div className="flex flex-col md:flex-row justify-between items-center max-w-container-max mx-auto gap-md">
-            <div className="flex flex-col items-center md:items-start">
-              <h4 className="font-display-lg text-headline-md text-on-surface mb-base">ONLYRESUME</h4>
-              <p className="font-label-sm text-on-surface-variant">© 2024 ONLYRESUME. All rights reserved.</p>
-            </div>
-            <div className="flex gap-lg">
-              <a className="font-label-sm text-on-surface-variant hover:text-on-surface underline transition-all" href="#">Privacy Policy</a>
-              <a className="font-label-sm text-on-surface-variant hover:text-on-surface underline transition-all" href="#">Terms of Service</a>
-              <a className="font-label-sm text-on-surface-variant hover:text-on-surface underline transition-all" href="#">Contact</a>
-            </div>
+            <p className="font-label-sm text-on-surface-variant">
+              © 2024 ONLYRESUME. All rights reserved.
+            </p>
           </div>
         </footer>
       </main>
 
       {/* BottomNavBar (Mobile Only) */}
       <nav className="md:hidden fixed bottom-0 left-0 w-full bg-surface border-t border-outline-variant flex justify-around items-center py-sm z-50">
-        <Link className="flex flex-col items-center gap-1 text-primary" to="/dashboard">
+        <span className="flex flex-col items-center gap-1 text-primary">
           <span className="material-symbols-outlined" style={{ fontVariationSettings: "'FILL' 1" }}>dashboard</span>
           <span className="font-label-sm">Home</span>
-        </Link>
+        </span>
         <Link className="flex flex-col items-center gap-1 text-on-surface-variant" to="/upload-resume">
           <span className="material-symbols-outlined">description</span>
           <span className="font-label-sm">Resume</span>

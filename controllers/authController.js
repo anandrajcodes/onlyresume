@@ -8,7 +8,13 @@ const signup = async (req, res) => {
 
     if (!username || !password) {
       return res.status(400).json({
-        message: "Username and password required",
+        message: "Username and password are required",
+      });
+    }
+
+    if (password.length < 6) {
+      return res.status(400).json({
+        message: "Password must be at least 6 characters",
       });
     }
 
@@ -21,9 +27,7 @@ const signup = async (req, res) => {
       });
     }
 
-    const existingUser = await User.findOne({
-      username: normalizedUsername,
-    });
+    const existingUser = await User.findOne({ username: normalizedUsername });
 
     if (existingUser) {
       return res.status(400).json({
@@ -42,12 +46,10 @@ const signup = async (req, res) => {
       message: "User created successfully",
       username: user.username,
     });
-
   } catch (error) {
-    console.error(error);
-
+    console.error("Signup error:", error);
     return res.status(500).json({
-      message: error.message,
+      message: "Internal server error",
     });
   }
 };
@@ -56,26 +58,27 @@ const login = async (req, res) => {
   try {
     const { username, password } = req.body;
 
-    const normalizedUsername = username.toLowerCase().trim();
-
-    const user = await User.findOne({
-      username: normalizedUsername,
-    });
-
-    if (!user) {
+    if (!username || !password) {
       return res.status(400).json({
-        message: "User not found",
+        message: "Username and password are required",
       });
     }
 
-    const isMatch = await bcrypt.compare(
-      password,
-      user.password
-    );
+    const normalizedUsername = username.toLowerCase().trim();
+
+    const user = await User.findOne({ username: normalizedUsername });
+
+    if (!user) {
+      return res.status(400).json({
+        message: "Invalid username or password",
+      });
+    }
+
+    const isMatch = await bcrypt.compare(password, user.password);
 
     if (!isMatch) {
       return res.status(400).json({
-        message: "Invalid password",
+        message: "Invalid username or password",
       });
     }
 
@@ -93,21 +96,31 @@ const login = async (req, res) => {
     res.status(200).json({
       message: "Login successful",
       token,
+      user: {
+        _id: user._id,
+        username: user.username,
+        name: user.name,
+        bio: user.bio,
+        skills: user.skills,
+        resumeUrl: user.resumeUrl,
+        resumeOriginalName: user.resumeOriginalName,
+        views: user.views,
+      },
     });
-
   } catch (error) {
-    console.error(error);
-
+    console.error("Login error:", error);
     res.status(500).json({
-      message: error.message,
+      message: "Internal server error",
     });
   }
 };
 
 const checkUsername = async (req, res) => {
   try {
-    const normalizedUsername =
-      req.params.username.toLowerCase().trim();
+    if (!req.params.username) {
+      return res.status(400).json({ available: false, message: "Username required" });
+    }
+    const normalizedUsername = req.params.username.toLowerCase().trim();
 
     if (!/^[a-z0-9_]{3,20}$/.test(normalizedUsername)) {
       return res.status(400).json({
@@ -117,17 +130,14 @@ const checkUsername = async (req, res) => {
       });
     }
 
-    const existingUser = await User.findOne({
-      username: normalizedUsername,
-    });
+    const existingUser = await User.findOne({ username: normalizedUsername });
 
     res.status(200).json({
       available: !existingUser,
     });
-
   } catch (error) {
     res.status(500).json({
-      message: error.message,
+      message: "Internal server error",
     });
   }
 };

@@ -6,17 +6,21 @@ const Login = () => {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
   const { login } = useContext(AuthContext);
   const navigate = useNavigate();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
+    setLoading(true);
     try {
       await login(username, password);
       navigate('/dashboard');
     } catch (err) {
-      setError(err.response?.data?.message || 'Login failed');
+      setError(err.response?.data?.message || 'Login failed. Please try again.');
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -28,7 +32,7 @@ const Login = () => {
           <Link to="/">ONLYRESUME</Link>
         </div>
         <div className="flex gap-md items-center">
-          <a className="text-on-surface-variant font-body-md text-body-md hover:text-primary transition-colors duration-200" href="#">Help</a>
+          <Link className="text-on-surface-variant font-body-md text-body-md hover:text-primary transition-colors duration-200" to="/">Help</Link>
         </div>
       </nav>
 
@@ -60,6 +64,7 @@ const Login = () => {
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
                   required
+                  autoComplete="username"
                 />
               </div>
             </div>
@@ -70,7 +75,6 @@ const Login = () => {
                 <label className="font-label-sm text-label-sm text-secondary transition-colors group-focus-within:text-primary" htmlFor="password">
                   PASSWORD
                 </label>
-                <a className="font-label-sm text-[10px] text-on-surface-variant hover:text-primary transition-all" href="#">FORGOT?</a>
               </div>
               <div className="relative flex items-center login-card input-glow transition-all duration-300">
                 <span className="material-symbols-outlined absolute left-md text-on-surface-variant">lock</span>
@@ -82,17 +86,19 @@ const Login = () => {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   required
+                  autoComplete="current-password"
                 />
-                <button className="absolute right-md text-on-surface-variant hover:text-on-surface" type="button">
-                  <span className="material-symbols-outlined text-[20px]">visibility</span>
-                </button>
               </div>
             </div>
 
             {/* CTA */}
-            <button className="mt-xs w-full bg-primary-container text-on-primary py-md font-body-md font-medium hover:opacity-90 active:scale-[0.98] transition-all flex justify-center items-center gap-xs rounded" type="submit">
-              Login
-              <span className="material-symbols-outlined text-[20px]">arrow_forward</span>
+            <button 
+              className="mt-xs w-full bg-primary-container text-on-primary py-md font-body-md font-medium hover:opacity-90 active:scale-[0.98] transition-all flex justify-center items-center gap-xs rounded disabled:opacity-60 disabled:cursor-not-allowed" 
+              type="submit"
+              disabled={loading}
+            >
+              {loading ? 'Logging in...' : 'Login'}
+              {!loading && <span className="material-symbols-outlined text-[20px]">arrow_forward</span>}
             </button>
           </form>
 

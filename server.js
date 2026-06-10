@@ -9,41 +9,52 @@ const userRoute = require("./routes/userRoute");
 const testRoute = require("./routes/testRoute");
 const authRoute = require("./routes/authRoute");
 
-
-
 const app = express();
+
+const allowedOrigins = process.env.FRONTEND_URL
+  ? [process.env.FRONTEND_URL]
+  : ["http://localhost:5173"];
+
 app.use(
   cors({
-    origin: "http://localhost:5173",
+    origin: allowedOrigins,
     credentials: true,
   })
 );
+
 app.use(express.json());
 app.use("/api/user", userRoute);
 app.use("/api", testRoute);
 app.use("/api/auth", authRoute);
 
-// MongoDB Connection
+// Multer error handler
+app.use((err, req, res, next) => {
+  if (err.code === "LIMIT_FILE_SIZE") {
+    return res.status(400).json({ message: "File size must be under 5MB" });
+  }
+  if (err.message === "Only PDF files are allowed") {
+    return res.status(400).json({ message: "Only PDF files are allowed" });
+  }
+  console.error("Unhandled error:", err);
+  res.status(500).json({ message: "Internal server error" });
+});
+
 mongoose
   .connect(process.env.MONGO_URI)
   .then(() => {
     console.log("✅ MongoDB Connected Successfully");
   })
   .catch((err) => {
-    console.log("❌ MongoDB Connection Failed");
-    console.log(err);
+    console.error("❌ MongoDB Connection Failed:", err.message);
+    process.exit(1);
   });
 
-// Test Route
 app.get("/", (req, res) => {
   res.send("Server running Smoothly 🚀");
 });
 
-// Server Start
 const PORT = process.env.PORT || 5000;
 
 app.listen(PORT, () => {
   console.log(`🚀 Server is running on port ${PORT}`);
 });
-
-app.use("/api/user", userRoute);

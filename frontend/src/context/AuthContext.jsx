@@ -26,27 +26,22 @@ export const AuthProvider = ({ children }) => {
     checkUser();
   }, []);
 
-const login = async (username, password) => {
-  const res = await api.post('/auth/login', {
-    username,
-    password,
-  });
+  const login = async (username, password) => {
+    const res = await api.post('/auth/login', { username, password });
+    localStorage.setItem('token', res.data.token);
+    setUser(res.data.user);
+    return res.data;
+  };
 
-  localStorage.setItem('token', res.data.token);
-  setUser(res.data);
+  const signup = async (userData) => {
+    const res = await api.post('/auth/signup', userData);
+    return res.data;
+  };
 
-  return res.data;
-};
-
-const signup = async (userData) => {
-  const res = await api.post('/auth/signup', userData);
-  return res.data;
-};
-
-const logout = () => {
-  localStorage.removeItem('token');
-  setUser(null);
-};
+  const logout = () => {
+    localStorage.removeItem('token');
+    setUser(null);
+  };
 
   return (
     <AuthContext.Provider value={{ user, loading, login, signup, logout }}>

@@ -7,6 +7,7 @@ const Signup = () => {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
   const [isAvailable, setIsAvailable] = useState(null);
   const { signup, login } = useContext(AuthContext);
   const navigate = useNavigate();
@@ -29,13 +30,15 @@ const Signup = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
+    setLoading(true);
     try {
       await signup({ username, password });
-      // Automatically login after signup
       await login(username, password);
       navigate('/dashboard');
     } catch (err) {
-      setError(err.response?.data?.message || 'Signup failed');
+      setError(err.response?.data?.message || 'Signup failed. Please try again.');
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -66,16 +69,23 @@ const Signup = () => {
                 <input 
                   className="w-full bg-surface-container-high border border-outline-variant rounded px-sm py-sm focus:outline-none focus:border-primary transition-all duration-300 font-body-md text-body-md placeholder:text-on-surface-variant/40" 
                   id="username" 
-                  placeholder="alexander.vance" 
+                  placeholder="alexander_vance" 
                   type="text"
                   value={username}
                   onChange={handleUsernameChange}
                   required
+                  autoComplete="username"
                 />
-                {isAvailable && (
-                  <div className="absolute right-sm top-1/2 -translate-y-1/2 flex items-center gap-xs text-primary-container transition-opacity duration-300" id="availability-badge">
+                {isAvailable === true && (
+                  <div className="absolute right-sm top-1/2 -translate-y-1/2 flex items-center gap-xs text-primary-container transition-opacity duration-300">
                     <span className="font-label-sm text-label-sm">Available</span>
                     <span className="material-symbols-outlined text-[16px]" style={{ fontVariationSettings: "'FILL' 1" }}>check_circle</span>
+                  </div>
+                )}
+                {isAvailable === false && (
+                  <div className="absolute right-sm top-1/2 -translate-y-1/2 flex items-center gap-xs text-error transition-opacity duration-300">
+                    <span className="font-label-sm text-label-sm">Taken</span>
+                    <span className="material-symbols-outlined text-[16px]">cancel</span>
                   </div>
                 )}
               </div>
@@ -90,17 +100,23 @@ const Signup = () => {
                 <input 
                   className="w-full bg-surface-container-high border border-outline-variant rounded px-sm py-sm focus:outline-none focus:border-primary transition-all duration-300 font-body-md text-body-md placeholder:text-on-surface-variant/40" 
                   id="password" 
-                  placeholder="••••••••" 
+                  placeholder="Min. 6 characters" 
                   type="password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   required
+                  minLength={6}
+                  autoComplete="new-password"
                 />
               </div>
             </div>
 
-            <button className="w-full bg-primary text-on-primary font-body-md text-body-md py-sm rounded-lg mt-md hover:brightness-110 active:scale-[0.98] transition-all shadow-[0_0_20px_rgba(78,222,163,0.15)]" type="submit">
-              Create Account
+            <button 
+              className="w-full bg-primary text-on-primary font-body-md text-body-md py-sm rounded-lg mt-md hover:brightness-110 active:scale-[0.98] transition-all shadow-[0_0_20px_rgba(78,222,163,0.15)] disabled:opacity-60 disabled:cursor-not-allowed" 
+              type="submit"
+              disabled={loading || isAvailable === false}
+            >
+              {loading ? 'Creating account...' : 'Create Account'}
             </button>
           </form>
 
