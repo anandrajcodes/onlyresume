@@ -35,15 +35,26 @@ const Dashboard = () => {
         <div className="px-gutter mb-xl">
           <Link to="/" className="font-display-lg text-headline-md text-primary">ONLYRESUME</Link>
         </div>
-        
+
         <div className="px-gutter mb-lg">
           <div className="flex items-center gap-3 mb-base">
-            <div className="w-10 h-10 rounded-full bg-surface-container-highest flex items-center justify-center border border-outline text-primary font-bold">
-              {user?.username?.charAt(0).toUpperCase()}
+            <div className="w-10 h-10 rounded-full overflow-hidden border border-outline">
+              {user?.profilePicture ? (
+                <img
+                  src={user.profilePicture}
+                  alt="Profile"
+                  className="w-full h-full object-cover"
+                />
+              ) : (
+                <div className="w-full h-full bg-surface-container-highest flex items-center justify-center text-primary font-bold">
+                  {user?.username?.charAt(0).toUpperCase()}
+                </div>
+              )}
             </div>
             <div>
-              <p className="font-body-md font-bold text-on-surface capitalize">{user?.username || 'User'}</p>
-              <p className="font-label-sm text-primary uppercase">Member</p>
+              <p className="font-body-md font-bold text-on-surface capitalize">
+                {user?.name?.trim() || user?.username || 'User'}
+              </p>              <p className="font-label-sm text-primary uppercase">Member</p>
             </div>
           </div>
         </div>
@@ -101,23 +112,43 @@ const Dashboard = () => {
           {/* Bento Dashboard Grid */}
           <div className="grid grid-cols-12 gap-md">
             {/* Profile Completion */}
-            <div className="col-span-12 md:col-span-8 bg-surface-container-low border border-outline-variant rounded-xl p-lg flex flex-col justify-between shadow-lg">
-              <div className="flex justify-between items-start mb-lg">
-                <div>
-                  <h3 className="font-headline-md text-on-surface mb-base">Profile Completion</h3>
-                  <p className="text-on-surface-variant">Complete your profile to stand out to recruiters.</p>
+            {completionPct < 100 && (
+              <div className="col-span-12 md:col-span-8 bg-surface-container-low border border-outline-variant rounded-xl p-lg flex flex-col justify-between shadow-lg">
+                <div className="flex justify-between items-start mb-lg">
+                  <div>
+                    <h3 className="font-headline-md text-on-surface mb-base">
+                      Profile Completion
+                    </h3>
+                    <p className="text-on-surface-variant">
+                      Complete your profile to stand out to recruiters.
+                    </p>
+                  </div>
+
+                  <span className="text-headline-md font-display-lg text-primary">
+                    {completionPct}%
+                  </span>
                 </div>
-                <span className="text-headline-md font-display-lg text-primary">{completionPct}%</span>
+
+                <div className="w-full h-1 bg-surface-container-highest rounded-full overflow-hidden">
+                  <div
+                    className="h-full bg-primary transition-all duration-500"
+                    style={{ width: `${completionPct}%` }}
+                  ></div>
+                </div>
+
+                <div className="mt-md flex gap-sm">
+                  <Link
+                    to="/edit-profile"
+                    className="font-label-sm text-primary flex items-center gap-1 hover:underline"
+                  >
+                    Edit Profile
+                    <span className="material-symbols-outlined text-[14px]">
+                      arrow_forward
+                    </span>
+                  </Link>
+                </div>
               </div>
-              <div className="w-full h-1 bg-surface-container-highest rounded-full overflow-hidden">
-                <div className="h-full bg-primary transition-all duration-500" style={{ width: `${completionPct}%` }}></div>
-              </div>
-              <div className="mt-md flex gap-sm">
-                <Link to="/edit-profile" className="font-label-sm text-primary flex items-center gap-1 hover:underline">
-                  Edit Profile <span className="material-symbols-outlined text-[14px]">arrow_forward</span>
-                </Link>
-              </div>
-            </div>
+            )}
 
             {/* Resume Status Card */}
             <div className="col-span-12 md:col-span-4 bg-surface-container-low border border-outline-variant rounded-xl p-lg flex flex-col items-center justify-center text-center shadow-lg">
@@ -145,26 +176,7 @@ const Dashboard = () => {
                 <span className="text-display-lg font-display-lg text-on-surface">{user?.views?.toLocaleString() || 0}</span>
               </div>
             </div>
-
-            {/* Quick Links */}
-            <div className="col-span-12 md:col-span-6 bg-surface-container-low border border-outline-variant rounded-xl p-lg shadow-lg">
-              <div className="flex items-center gap-xs text-on-surface-variant mb-md">
-                <span className="material-symbols-outlined">link</span>
-                <span className="font-label-sm uppercase">Quick Links</span>
-              </div>
-              <div className="flex flex-col gap-sm">
-                <Link to="/upload-resume" className="text-primary font-body-md hover:underline flex items-center gap-xs">
-                  <span className="material-symbols-outlined text-sm">description</span> Upload / Update Resume
-                </Link>
-                <Link to="/edit-profile" className="text-primary font-body-md hover:underline flex items-center gap-xs">
-                  <span className="material-symbols-outlined text-sm">edit</span> Edit Profile
-                </Link>
-                <Link to={`/${user?.username}`} className="text-primary font-body-md hover:underline flex items-center gap-xs">
-                  <span className="material-symbols-outlined text-sm">open_in_new</span> View Public Profile
-                </Link>
-              </div>
-            </div>
-               </div>
+          </div>
 
           {user?.resumeUrl && (
             <div className="mt-md bg-surface-container-low border border-outline-variant rounded-xl overflow-hidden shadow-lg">

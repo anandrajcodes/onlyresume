@@ -13,7 +13,7 @@ const EditProfile = () => {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
-
+const [uploadingImage, setUploadingImage] = useState(false);
   useEffect(() => {
     if (user) {
       setName(user.name || '');
@@ -42,6 +42,30 @@ const EditProfile = () => {
       setSaving(false);
     }
   };
+  const handleImageUpload = async (e) => {
+  const file = e.target.files[0];
+
+  if (!file) return;
+
+  try {
+    setUploadingImage(true);
+
+    const formData = new FormData();
+    formData.append("image", file);
+
+    await api.post(
+      "/user/upload-profile-picture",
+      formData
+    );
+
+    window.location.reload();
+  } catch (error) {
+    console.error(error);
+    alert("Failed to upload image");
+  } finally {
+    setUploadingImage(false);
+  }
+};
 
   return (
     <div className="min-h-screen bg-background text-on-background font-body-md">
@@ -115,7 +139,6 @@ const EditProfile = () => {
           <section className="mb-xl">
             <span className="font-label-sm text-primary uppercase mb-base inline-block">Account Management</span>
             <h2 className="font-display-lg text-headline-lg mb-sm">Edit Profile</h2>
-            <p className="text-on-surface-variant max-w-xl">Curate your professional identity. These details will appear on your public profile.</p>
           </section>
 
           {error && (
@@ -131,6 +154,34 @@ const EditProfile = () => {
 
           {/* Profile Form */}
           <form className="space-y-lg" onSubmit={handleSubmit}>
+            <div className="flex flex-col items-center mb-8">
+  <div className="w-32 h-32 rounded-full overflow-hidden border border-outline-variant mb-4">
+    {user?.profilePicture ? (
+      <img
+        src={user.profilePicture}
+        alt="Profile"
+        className="w-full h-full object-cover"
+      />
+    ) : (
+      <div className="w-full h-full bg-surface-container flex items-center justify-center text-3xl font-bold text-primary">
+        {user?.username?.charAt(0)?.toUpperCase()}
+      </div>
+    )}
+  </div>
+
+  <input
+    type="file"
+    accept="image/*"
+    onChange={handleImageUpload}
+    className="text-sm"
+  />
+
+  {uploadingImage && (
+    <p className="mt-2 text-primary">
+      Uploading...
+    </p>
+  )}
+</div>
             {/* Identity Grid */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-md">
               <div className="flex flex-col gap-base">

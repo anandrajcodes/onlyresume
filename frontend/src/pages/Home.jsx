@@ -1,11 +1,29 @@
-import { useState, useContext } from 'react';
+import { useState, useContext, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { AuthContext } from '../context/AuthContext';
+import api from "../services/api";
 
 const Home = () => {
   const { user } = useContext(AuthContext);
   const [query, setQuery] = useState('');
+  const [recentProfiles, setRecentProfiles] = useState([]);
   const navigate = useNavigate();
+
+  useEffect(() => {
+    const fetchRecentProfiles = async () => {
+      try {
+        const res = await api.get(
+          "/user/recent-profiles"
+        );
+
+        setRecentProfiles(res.data);
+      } catch (error) {
+        console.error(error);
+      }
+    };
+
+    fetchRecentProfiles();
+  }, []);
 
   const handleSearch = (e) => {
     e.preventDefault();
@@ -25,14 +43,19 @@ const Home = () => {
             <Link className="text-on-surface-variant font-body-md text-body-md hover:text-primary transition-colors duration-200" to="/search">Directory</Link>
           </div>
           <div className="flex items-center gap-sm">
-            {!user ? (
-              <>
-                <Link to="/login" className="text-on-surface-variant font-body-md text-body-md hover:text-on-surface transition-all px-4 py-2">Log In</Link>
-                <Link to="/signup" className="bg-primary text-on-primary font-medium px-6 py-2 rounded-lg hover:opacity-90 active:scale-95 transition-all">Get Started</Link>
-              </>
-            ) : (
-              <Link to="/dashboard" className="bg-primary-container text-on-primary-container font-medium px-6 py-2 rounded-lg hover:opacity-90 transition-all">Dashboard</Link>
-            )}
+            <Link
+              to="/login"
+              className="text-on-surface-variant font-body-md text-body-md hover:text-on-surface transition-all px-4 py-2"
+            >
+              Log In
+            </Link>
+
+            <Link
+              to="/signup"
+              className="bg-primary text-on-primary font-medium px-6 py-2 rounded-lg hover:opacity-90 active:scale-95 transition-all"
+            >
+              Get Started
+            </Link>
           </div>
         </div>
       </nav>
@@ -41,29 +64,32 @@ const Home = () => {
       <header className="relative pt-xl pb-xl md:pt-[160px] md:pb-[120px] px-gutter overflow-hidden mt-16">
         <div className="max-w-container-max mx-auto text-center relative z-10">
           <div className="mb-lg inline-block animate-fade-in">
-            <img alt="ONLYRESUME Logo" className="h-32 w-32 md:h-48 md:w-48 mx-auto object-contain" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAF02GK_CmjZCC7JZAyM9urzaJwtCggGY6zZ8xg09833lfqs7Au1ajUTkqhD897ftD0T9XjjqqHvh8XpUYd7-j-M_lcx7o30s1jmSJ2U_zk-oTmW1E_qaggorKK6au9Aeo9mjCLpDSCzRzhSmwLBOlqxx_7qxuQjwXoPdG6Md7c80AAewtNGeioLqqZQ7dntoLdVb7K-ByREiQf0oGxojyVNmnTAObekQo_sZjTE6PcDKNglOQInxhodCwAFky7rR9CyZFNxCMKmY3N" />
-          </div>
+            <img
+              src="/logo.png"
+              alt="ONLYRESUME Logo"
+              className="h-32 w-32 md:h-48 md:w-48 mx-auto object-contain"
+            />          </div>
           <h1 className="font-display-lg text-headline-lg-mobile md:text-display-lg mb-md max-w-4xl mx-auto">
-            One Username. One Resume. <br className="hidden md:block"/> <span className="text-primary">One Link.</span>
+            One Username. One Resume. <br className="hidden md:block" /> <span className="text-primary">One Link.</span>
           </h1>
-          <p className="font-body-lg text-on-surface-variant max-w-2xl mx-auto mb-lg">
-            The definitive platform for professional excellence. A single, curated destination for your career achievements, designed with editorial precision.
-          </p>
-          
-          <form onSubmit={handleSearch} className="max-w-xl mx-auto mb-xl relative group">
+
+          <form
+            onSubmit={handleSearch}
+            className="w-full max-w-4xl mx-auto mb-8 relative"
+          >
             <div className="absolute inset-y-0 left-4 flex items-center pointer-events-none">
-              <span className="material-symbols-outlined text-outline">search</span>
+              <span className="material-symbols-outlined text-outline">
+                search
+              </span>
             </div>
-            <input 
-              className="w-full bg-surface-container border border-outline-variant py-4 pl-12 pr-4 rounded-xl focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary transition-all font-body-md text-body-md" 
-              placeholder="Find a professional (e.g. software engineer)" 
+
+            <input
               type="text"
+              placeholder="Find a professional (e.g. software engineer)"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
+              className="w-full h-14 bg-surface-container border border-outline-variant rounded-xl pl-12 pr-4 text-body-md focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all"
             />
-            <div className="absolute right-2 top-2">
-              <button type="submit" className="bg-surface-container-highest px-4 py-2 rounded-lg text-primary text-label-sm font-label-sm hover:brightness-110 transition-all">SEARCH</button>
-            </div>
           </form>
 
           <div className="flex flex-col md:flex-row items-center justify-center gap-md">
@@ -90,9 +116,6 @@ const Home = () => {
               <span className="font-label-sm text-primary uppercase tracking-widest mb-sm block">The Blueprint</span>
               <h2 className="font-display-lg text-headline-lg">Simplicity by design.</h2>
             </div>
-            <div className="text-on-surface-variant font-body-md">
-              Three steps to professional permanence.
-            </div>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-md">
             <div className="editorial-border bg-surface-container p-md hover:border-primary transition-colors group rounded-xl border border-outline-variant">
@@ -113,13 +136,70 @@ const Home = () => {
           </div>
         </div>
       </section>
+      <section className="py-xl px-gutter">
+        <div className="max-w-container-max mx-auto">
+
+          <div className="mb-xl">
+            <h2 className="font-display-lg text-headline-lg mb-sm">
+              Recently Joined
+            </h2>
+
+            <p className="text-on-surface-variant">
+              Discover the newest members of ONLYRESUME.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-lg">
+
+            {recentProfiles.map((profile) => (
+              <Link
+                key={profile._id}
+                to={`/${profile.username}`}
+                className="group"
+              >
+                <div className="overflow-hidden rounded-xl border border-outline-variant bg-surface-container">
+
+                  <div className="aspect-[4/5] overflow-hidden">
+
+                    {profile.profilePicture ? (
+                      <img
+                        src={profile.profilePicture}
+                        alt={profile.username}
+                        className="w-full h-full object-cover grayscale group-hover:grayscale-0 group-hover:scale-105 transition-all duration-700"
+                      />
+                    ) : (
+                      <div className="w-full h-full flex items-center justify-center bg-surface-container-highest text-6xl font-bold text-primary">
+                        {profile.username?.charAt(0)?.toUpperCase()}
+                      </div>
+                    )}
+
+                  </div>
+
+                  <div className="p-md">
+                    <h3 className="font-bold text-lg">
+                      {profile.name || profile.username}
+                    </h3>
+
+                    <p className="text-on-surface-variant">
+                      @{profile.username}
+                    </p>
+                  </div>
+
+                </div>
+              </Link>
+            ))}
+
+          </div>
+
+        </div>
+      </section>
 
       {/* Benefits (Minimalist List) */}
       <section className="py-xl px-gutter bg-surface-container border-t border-outline-variant">
         <div className="max-w-container-max mx-auto">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-xl items-center">
             <div>
-              <h2 className="font-display-lg text-headline-lg mb-lg">Designed for the <br/> 1% of talent.</h2>
+              <h2 className="font-display-lg text-headline-lg mb-lg">Designed by <br /> ANAND RAJ</h2>
               <ul className="space-y-md">
                 <li className="flex items-start gap-md pb-md border-b border-outline-variant">
                   <span className="material-symbols-outlined text-primary mt-1">verified</span>
@@ -145,11 +225,10 @@ const Home = () => {
               </ul>
             </div>
             <div className="relative">
-              <div className="paper-preview p-xl rounded-none aspect-[1/1.41] transform rotate-2 hover:rotate-0 transition-transform duration-500 max-w-md mx-auto bg-[#fafafa] text-black shadow-2xl border border-black/10">
-                <div className="border-b-2 border-black pb-md mb-md">
-                  <h2 className="font-display-lg text-3xl uppercase tracking-tighter">Alexander Vance</h2>
-                  <p className="font-label-sm text-black/60">PRODUCT DESIGNER • NEW YORK, NY</p>
-                </div>
+              <div className="paper-preview p-10 rounded-none w-[520px] h-[720px] transform rotate-2 hover:rotate-0 transition-transform duration-500 mx-auto bg-[#fafafa] text-black shadow-2xl border border-black/10">                <div className="border-b-2 border-black pb-md mb-md">
+                <h2 className="font-display-lg text-5xl uppercase tracking-tight leading-none">Anand Raj</h2>
+                <p className="font-label-md text-black/60 text-lg mt-2">SOFTWARE DEVELOPER • BENGALURU, IN</p>
+              </div>
                 <div className="space-y-md">
                   <div className="h-4 bg-black/5 w-full"></div>
                   <div className="h-4 bg-black/5 w-5/6"></div>

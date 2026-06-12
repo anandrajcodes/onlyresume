@@ -86,10 +86,10 @@ const Search = () => {
             <h1 className="font-headline-lg text-headline-lg text-on-surface">Find talent</h1>
             <form onSubmit={onSubmit} className="relative">
               <span className="material-symbols-outlined absolute left-sm top-1/2 -translate-y-1/2 text-outline">search</span>
-              <input 
-                className="w-full bg-surface-container border border-outline-variant px-xl py-sm rounded-lg focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all font-body-lg text-body-lg text-on-surface" 
-                placeholder="Search by name, username, bio, or skill..." 
-                type="text" 
+              <input
+                className="w-full bg-surface-container border border-outline-variant px-xl py-sm rounded-lg focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all font-body-lg text-body-lg text-on-surface"
+                placeholder="Search by name, username, bio, or skill..."
+                type="text"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
               />
@@ -123,8 +123,18 @@ const Search = () => {
                 <div key={profile._id} className="card-hover-effect bg-surface-container-low border border-outline-variant p-md flex flex-col gap-sm rounded-xl">
                   <div className="flex justify-between items-start">
                     <div className="flex gap-sm">
-                      <div className="w-16 h-16 rounded-full bg-surface-container-highest flex items-center justify-center text-headline-md text-primary font-bold overflow-hidden border border-outline-variant">
-                        {profile.username?.charAt(0).toUpperCase()}
+                      <div className="w-16 h-16 rounded-full overflow-hidden border border-outline-variant bg-surface-container-highest">
+                        {profile.profilePicture ? (
+                          <img
+                            src={profile.profilePicture}
+                            alt={profile.username}
+                            className="w-full h-full object-cover"
+                          />
+                        ) : (
+                          <div className="w-full h-full flex items-center justify-center text-headline-md text-primary font-bold">
+                            {profile.username?.charAt(0).toUpperCase()}
+                          </div>
+                        )}
                       </div>
                       <div>
                         <h3 className="font-headline-md text-headline-md text-on-surface capitalize">{profile.name || profile.username}</h3>
@@ -132,11 +142,11 @@ const Search = () => {
                       </div>
                     </div>
                   </div>
-                  
+
                   <p className="text-on-surface-variant font-body-md line-clamp-2">
                     {profile.bio || 'No bio provided.'}
                   </p>
-                  
+
                   {profile.skills && profile.skills.length > 0 && (
                     <div className="flex flex-wrap gap-xs py-base">
                       {profile.skills.slice(0, 3).map((skill, idx) => (
@@ -149,7 +159,7 @@ const Search = () => {
                       )}
                     </div>
                   )}
-                  
+
                   <div className="mt-auto pt-sm flex justify-between items-center border-t border-outline-variant">
                     <div className="flex gap-xs text-outline items-center">
                       <span className="material-symbols-outlined text-sm">visibility</span>

@@ -10,12 +10,24 @@ const {
   updateProfile,
   uploadResume,
   getUserProfile,
+  uploadProfilePicture,
   searchUsers,
+  getRecentProfiles,
 } = require("../controllers/userController");
 
 router.post("/upload-resume", authMiddleware, upload.single("resume"), uploadResume);
+router.post(
+  "/upload-profile-picture",
+  authMiddleware,
+  upload.single("image"),
+  uploadProfilePicture
+);
 router.get("/me", authMiddleware, getMyProfile);
 router.get("/search", searchUsers);
+router.get(
+  "/recent-profiles",
+  getRecentProfiles
+);
 router.get("/:username", optionalAuth, getUserProfile);
 router.put("/profile", authMiddleware, updateProfile);
 

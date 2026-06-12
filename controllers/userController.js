@@ -51,6 +51,49 @@ const updateProfile = async (req, res) => {
     res.status(500).json({ message: "Internal server error" });
   }
 };
+const uploadProfilePicture = async (req, res) => {
+  try {
+    if (!req.file) {
+      return res.status(400).json({
+        message: "No image uploaded",
+      });
+    }
+
+    const result = await new Promise((resolve, reject) => {
+      cloudinary.uploader
+        .upload_stream(
+          {
+            folder: "onlyresume/profile-pictures",
+            resource_type: "image",
+          },
+          (error, result) => {
+            if (error) reject(error);
+            else resolve(result);
+          }
+        )
+        .end(req.file.buffer);
+    });
+
+    const user = await User.findByIdAndUpdate(
+      req.user.userId,
+      {
+        profilePicture: result.secure_url,
+      },
+      { returnDocument: "after" }
+    );
+
+    res.status(200).json({
+      message: "Profile picture uploaded",
+      profilePicture: user.profilePicture,
+    });
+  } catch (error) {
+    console.error("uploadProfilePicture error:", error);
+
+    res.status(500).json({
+      message: "Failed to upload profile picture",
+    });
+  }
+};
 
 const uploadResume = async (req, res) => {
   try {
@@ -76,7 +119,7 @@ const uploadResume = async (req, res) => {
             publicIdParts = publicIdParts.slice(1);
           }
           const publicId = publicIdParts.join("/").replace(/\.[^/.]+$/, "");
-          await cloudinary.uploader.destroy(publicId, { resource_type: "raw" });
+          await cloudinary.uploader.destroy(publicId);
         }
       } catch (cleanupErr) {
         console.error("Old resume cleanup failed (non-fatal):", cleanupErr.message);
@@ -84,15 +127,15 @@ const uploadResume = async (req, res) => {
     }
 
     const safeFilename = req.file.originalname.replace(/[^a-zA-Z0-9._-]/g, "_");
+    const filenameWithoutExt = safeFilename.replace(/\.pdf$/i, "");
 
     const result = await new Promise((resolve, reject) => {
       cloudinary.uploader
         .upload_stream(
           {
-            resource_type: "raw",
+            resource_type: "auto",
             folder: "onlyresume",
-            public_id: `${req.user.userId}-${Date.now()}-${safeFilename}`,
-            format: "pdf",
+            public_id: `${req.user.userId}-${Date.now()}-${filenameWithoutExt}`,
           },
           (error, result) => {
             if (error) reject(error);
@@ -101,6 +144,8 @@ const uploadResume = async (req, res) => {
         )
         .end(req.file.buffer);
     });
+    console.log("CLOUDINARY RESULT");
+    console.log(result);
 
     const user = await User.findByIdAndUpdate(
       req.user.userId,
@@ -179,10 +224,29 @@ const searchUsers = async (req, res) => {
   }
 };
 
+const getRecentProfiles = async (req, res) => {
+  try {
+    const users = await User.find({})
+      .sort({ createdAt: -1 })
+      .limit(3)
+      .select(
+        "username name profilePicture"
+      );
+
+    res.status(200).json(users);
+  } catch (error) {
+    res.status(500).json({
+      message: error.message,
+    });
+  }
+};
+
 module.exports = {
   getMyProfile,
   updateProfile,
   uploadResume,
+  uploadProfilePicture,
   getUserProfile,
   searchUsers,
+  getRecentProfiles,
 };
