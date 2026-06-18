@@ -9,6 +9,7 @@ const Login = () => {
   const [loading, setLoading] = useState(false);
   const { login } = useContext(AuthContext);
   const navigate = useNavigate();
+  const [showPassword, setShowPassword] = useState(false);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -77,18 +78,31 @@ const Login = () => {
                 </label>
               </div>
               <div className="relative flex items-center login-card input-glow transition-all duration-300">
-                <span className="material-symbols-outlined absolute left-md text-on-surface-variant">lock</span>
-                <input 
-                  className="w-full bg-surface-container-high border border-outline-variant py-md pl-[52px] pr-md text-on-surface focus:outline-none focus:border-primary transition-all duration-300 font-body-md rounded" 
-                  id="password" 
-                  placeholder="••••••••" 
-                  type="password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  required
-                  autoComplete="current-password"
-                />
-              </div>
+  <span className="material-symbols-outlined absolute left-md text-on-surface-variant">
+    lock
+  </span>
+
+  <input
+    className="w-full bg-surface-container-high border border-outline-variant py-md pl-[52px] pr-[52px] text-on-surface focus:outline-none focus:border-primary transition-all duration-300 font-body-md rounded"
+    id="password"
+    placeholder="••••••••"
+    type={showPassword ? "text" : "password"}
+    value={password}
+    onChange={(e) => setPassword(e.target.value)}
+    required
+    autoComplete="current-password"
+  />
+
+  <button
+    type="button"
+    onClick={() => setShowPassword(!showPassword)}
+    className="absolute right-md text-on-surface-variant hover:text-primary"
+  >
+    <span className="material-symbols-outlined">
+      {showPassword ? "visibility_off" : "visibility"}
+    </span>
+  </button>
+</div>
             </div>
 
             {/* CTA */}

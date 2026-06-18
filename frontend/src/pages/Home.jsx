@@ -125,8 +125,8 @@ const Home = () => {
             </div>
             <div className="editorial-border bg-surface-container p-md hover:border-primary transition-colors group rounded-xl border border-outline-variant">
               <span className="font-label-sm text-outline-variant group-hover:text-primary transition-colors">02.</span>
-              <h3 className="font-headline-md mt-sm mb-md">Curate your craft.</h3>
-              <p className="text-on-surface-variant">Import your history or build from scratch. Our editor ensures every line reflects absolute quality.</p>
+              <h3 className="font-headline-md mt-sm mb-md">Upload your latest resume/CV.</h3>
+              <p className="text-on-surface-variant">This will create your unique Profile.</p>
             </div>
             <div className="editorial-border bg-surface-container p-md hover:border-primary transition-colors group rounded-xl border border-outline-variant">
               <span className="font-label-sm text-outline-variant group-hover:text-primary transition-colors">03.</span>

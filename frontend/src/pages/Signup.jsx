@@ -6,6 +6,7 @@ import api from '../services/api';
 const Signup = () => {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const [isAvailable, setIsAvailable] = useState(null);
@@ -66,10 +67,10 @@ const Signup = () => {
             <div className="flex flex-col gap-base">
               <label className="font-label-sm text-label-sm text-outline uppercase tracking-widest" htmlFor="username">Username</label>
               <div className="relative group">
-                <input 
-                  className="w-full bg-surface-container-high border border-outline-variant rounded px-sm py-sm focus:outline-none focus:border-primary transition-all duration-300 font-body-md text-body-md placeholder:text-on-surface-variant/40" 
-                  id="username" 
-                  placeholder="alexander_vance" 
+                <input
+                  className="w-full bg-surface-container-high border border-outline-variant rounded px-sm py-sm focus:outline-none focus:border-primary transition-all duration-300 font-body-md text-body-md placeholder:text-on-surface-variant/40"
+                  id="username"
+                  placeholder="alexander_vance"
                   type="text"
                   value={username}
                   onChange={handleUsernameChange}
@@ -97,22 +98,32 @@ const Signup = () => {
             <div className="flex flex-col gap-base mt-base">
               <label className="font-label-sm text-label-sm text-outline uppercase tracking-widest" htmlFor="password">Password</label>
               <div className="relative">
-                <input 
-                  className="w-full bg-surface-container-high border border-outline-variant rounded px-sm py-sm focus:outline-none focus:border-primary transition-all duration-300 font-body-md text-body-md placeholder:text-on-surface-variant/40" 
-                  id="password" 
-                  placeholder="Min. 6 characters" 
-                  type="password"
+                <input
+                  className="w-full bg-surface-container-high border border-outline-variant rounded px-sm py-sm pr-12 focus:outline-none focus:border-primary transition-all duration-300 font-body-md text-body-md placeholder:text-on-surface-variant/40"
+                  id="password"
+                  placeholder="Min. 6 characters"
+                  type={showPassword ? "text" : "password"}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   required
                   minLength={6}
                   autoComplete="new-password"
                 />
+
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-variant hover:text-primary"
+                >
+                  <span className="material-symbols-outlined">
+                    {showPassword ? "visibility_off" : "visibility"}
+                  </span>
+                </button>
               </div>
             </div>
 
-            <button 
-              className="w-full bg-primary text-on-primary font-body-md text-body-md py-sm rounded-lg mt-md hover:brightness-110 active:scale-[0.98] transition-all shadow-[0_0_20px_rgba(78,222,163,0.15)] disabled:opacity-60 disabled:cursor-not-allowed" 
+            <button
+              className="w-full bg-primary text-on-primary font-body-md text-body-md py-sm rounded-lg mt-md hover:brightness-110 active:scale-[0.98] transition-all shadow-[0_0_20px_rgba(78,222,163,0.15)] disabled:opacity-60 disabled:cursor-not-allowed"
               type="submit"
               disabled={loading || isAvailable === false}
             >
@@ -122,7 +133,7 @@ const Signup = () => {
 
           <div className="flex flex-col items-center gap-sm mt-base pt-sm border-t border-outline-variant/30">
             <p className="font-label-sm text-label-sm text-on-surface-variant">
-              Already part of the network? 
+              Already part of the network?
               <Link className="text-primary hover:underline transition-all ml-1" to="/login">Log In</Link>
             </p>
           </div>

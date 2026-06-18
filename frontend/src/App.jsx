@@ -45,9 +45,9 @@ function App() {
         <Route
           path="/search"
           element={
-            <ProtectedRoute>
+            
               <Search />
-            </ProtectedRoute>
+            
           }
         />
       </Routes>
