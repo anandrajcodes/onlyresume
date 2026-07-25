@@ -85,6 +85,21 @@ const Profile = () => {
         <div className="max-w-container-max mx-auto px-gutter">
           {/* Header Section */}
           <header className="grid grid-cols-1 lg:grid-cols-12 gap-lg mb-xl pt-lg">
+            <div className="lg:col-span-4 flex justify-center lg:justify-start">
+  <div className="w-98 h-98 rounded-full overflow-hidden border-4 border-outline-variant shadow-lg bg-surface-container-highest">
+    {profile?.profilePicture ? (
+      <img
+        src={profile.profilePicture}
+        alt={profile.username}
+        className="w-full h-full object-cover"
+      />
+    ) : (
+      <div className="w-full h-full flex items-center justify-center text-6xl font-bold text-primary">
+        {profile?.username?.charAt(0).toUpperCase()}
+      </div>
+    )}
+  </div>
+</div>
             <div className="lg:col-span-8">
               <div className="flex flex-col gap-base mb-sm">
                 {profile?.name && (
@@ -121,7 +136,7 @@ const Profile = () => {
                   className="mt-md w-full bg-primary-container text-on-primary-container font-label-sm text-label-sm py-md flex items-center justify-center gap-sm group hover:opacity-90 transition-all rounded"
                 >
                   <span className="material-symbols-outlined group-hover:translate-y-0.5 transition-transform">download</span>
-                  DOWNLOAD RESUME (PDF)
+                  DOWNLOAD THE RESUME (PDF)
                 </button>
               )}
             </div>
@@ -156,7 +171,7 @@ const Profile = () => {
                   onClick={handleDownload}
                   className="w-full bg-primary-container text-on-primary-container font-label-sm text-label-sm py-md shadow-2xl rounded-lg"
                 >
-                  DOWNLOAD PDF
+                  DOWNLOAD MY PDF
                 </button>
               </div>
             </section>
