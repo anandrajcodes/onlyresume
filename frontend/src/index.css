@@ -1,59 +1,83 @@
 @import "tailwindcss";
 
 @theme {
-  --color-primary-container: #10c981;
-  --color-secondary-container: #454747;
-  --color-secondary: #c6c6c7;
-  --color-surface-container-high: #242c27;
-  --color-on-surface: #dde4dd;
-  --color-surface-container-highest: #2f3632;
-  --color-on-tertiary-fixed: #410005;
-  --color-secondary-fixed: #e2e2e2;
-  --color-surface: #0e1511;
-  --color-on-primary: #003824;
-  --color-on-error: #690005;
-  --color-error-container: #93000a;
-  --color-inverse-surface: #dde4dd;
-  --color-on-tertiary-fixed-variant: #842225;
-  --color-on-secondary-fixed: #1a1c1c;
-  --color-tertiary-container: #fc7c78;
-  --color-inverse-primary: #006c49;
-  --color-surface-variant: #2f3632;
-  --color-primary-fixed: #6ffbbe;
-  --color-on-surface-variant: #bbcabf;
-  --color-surface-container: #1a211d;
-  --color-secondary-fixed-dim: #c6c6c7;
-  --color-primary-fixed-dim: #4edea3;
-  --color-on-tertiary-container: #711419;
-  --color-tertiary: #ffb3af;
-  --color-background: #0e1511;
-  --color-error: #ffb4ab;
-  --color-inverse-on-surface: #2b322d;
-  --color-outline-variant: #3c4a42;
-  --color-tertiary-fixed: #ffdad7;
-  --color-surface-container-lowest: #09100c;
-  --color-on-secondary: #2f3131;
-  --color-on-secondary-container: #b4b5b5;
-  --color-surface-dim: #0e1511;
-  --color-on-tertiary: #650911;
-  --color-primary: #4edea3;
-  --color-surface-bright: #343b36;
-  --color-on-primary-container: #00422b;
-  --color-on-background: #dde4dd;
-  --color-on-error-container: #ffdad6;
-  --color-on-primary-fixed: #002113;
-  --color-outline: #86948a;
-  --color-on-secondary-fixed-variant: #454747;
-  --color-surface-container-low: #161d19;
-  --color-on-primary-fixed-variant: #005236;
-  --color-surface-tint: #4edea3;
-  --color-tertiary-fixed-dim: #ffb3af;
+  /* ===== BRAND / PRIMARY ===== */
+  --color-primary: #A855F7;
+  --color-primary-container: #3B0764;
+  --color-primary-fixed: #E9D5FF;
+  --color-primary-fixed-dim: #C084FC;
 
+  --color-on-primary: #FFFFFF;
+  --color-on-primary-container: #F3E8FF;
+  --color-on-primary-fixed: #2E1065;
+  --color-on-primary-fixed-variant: #6B21A8;
+
+  --color-inverse-primary: #C084FC;
+  --color-surface-tint: #A855F7;
+
+  /* ===== BACKGROUND ===== */
+  --color-background: #09090B;
+  --color-on-background: #FAFAFA;
+
+  /* ===== SURFACES ===== */
+  --color-surface: #111114;
+  --color-surface-container-lowest: #09090B;
+  --color-surface-container-low: #0F0F12;
+  --color-surface-container: #18181D;
+  --color-surface-container-high: #22222A;
+  --color-surface-container-highest: #2A2A32;
+
+  --color-surface-bright: #303038;
+  --color-surface-dim: #09090B;
+  --color-surface-variant: #27272A;
+
+  /* ===== TEXT ===== */
+  --color-on-surface: #FAFAFA;
+  --color-on-surface-variant: #A1A1AA;
+
+  /* ===== SECONDARY ===== */
+  --color-secondary: #A1A1AA;
+  --color-secondary-container: #27272A;
+  --color-secondary-fixed: #E4E4E7;
+  --color-secondary-fixed-dim: #D4D4D8;
+
+  --color-on-secondary: #18181B;
+  --color-on-secondary-container: #E4E4E7;
+  --color-on-secondary-fixed: #18181B;
+  --color-on-secondary-fixed-variant: #3F3F46;
+
+  /* ===== TERTIARY / ACCENT ===== */
+  --color-tertiary: #C084FC;
+  --color-tertiary-container: #3B0764;
+  --color-tertiary-fixed: #E9D5FF;
+  --color-tertiary-fixed-dim: #D8B4FE;
+
+  --color-on-tertiary: #FFFFFF;
+  --color-on-tertiary-container: #F3E8FF;
+  --color-on-tertiary-fixed: #2E1065;
+  --color-on-tertiary-fixed-variant: #7E22CE;
+
+  /* ===== BORDERS ===== */
+  --color-outline: #71717A;
+  --color-outline-variant: #3F3F46;
+
+  /* ===== ERROR ===== */
+  --color-error: #F87171;
+  --color-error-container: #450A0A;
+  --color-on-error: #FFFFFF;
+  --color-on-error-container: #FECACA;
+
+  /* ===== INVERSE ===== */
+  --color-inverse-surface: #FAFAFA;
+  --color-inverse-on-surface: #18181B;
+
+  /* ===== RADIUS ===== */
   --radius: 0.125rem;
   --radius-lg: 0.25rem;
   --radius-xl: 0.5rem;
-  --radius-full: 0.75rem;
+  --radius-full: 9999px;
 
+  /* ===== SPACING ===== */
   --spacing-lg: 3rem;
   --spacing-xs: 0.5rem;
   --spacing-md: 1.5rem;
@@ -63,6 +87,7 @@
   --spacing-xl: 5rem;
   --spacing-container-max: 1200px;
 
+  /* ===== FONTS ===== */
   --font-body-lg: Geist, Inter, sans-serif;
   --font-display-lg: "Libre Caslon Text", serif;
   --font-headline-lg-mobile: "Libre Caslon Text", serif;
