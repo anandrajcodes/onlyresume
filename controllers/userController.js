@@ -1,5 +1,6 @@
 const User = require("../models/User");
 const cloudinary = require("../config/cloudinary");
+const { PDFParse } = require("pdf-parse");
 
 const getMyProfile = async (req, res) => {
   try {
@@ -94,6 +95,150 @@ const uploadProfilePicture = async (req, res) => {
     });
   }
 };
+const validateResume = async (buffer) => {
+  const parser = new PDFParse({ data: buffer });
+
+  try {
+    const result = await parser.getText();
+    const text = result.text || "";
+
+    // Convert everything to lowercase
+    const normalizedText = text
+      .toLowerCase()
+      .replace(/\s+/g, " ")
+      .trim();
+
+    // If almost no text was extracted, this may be
+    // an image-only/scanned PDF.
+    if (normalizedText.length < 100) {
+      return {
+        isResume: false,
+        score: 0,
+        message:
+          "We couldn't find enough text in this PDF. Please upload a text-based resume PDF.",
+      };
+    }
+
+    // --------------------------------
+    // RESUME SECTIONS
+    // --------------------------------
+
+    const sections = [
+      ["education", "academic", "qualification"],
+      ["experience", "work experience", "employment"],
+      ["skills", "technical skills", "skills & abilities"],
+      ["projects", "project experience"],
+      ["certifications", "certificates"],
+      ["achievements", "accomplishments"],
+      ["internship", "internships"],
+      ["objective", "career objective", "professional objective"],
+      ["summary", "professional summary", "profile summary"],
+      ["languages", "language"],
+    ];
+
+    // --------------------------------
+    // RESUME KEYWORDS
+    // --------------------------------
+
+    const keywords = [
+      "developer",
+      "engineer",
+      "student",
+      "intern",
+      "software",
+      "programming",
+      "experience",
+      "education",
+      "university",
+      "college",
+      "degree",
+      "project",
+      "skills",
+      "github",
+      "linkedin",
+      "certification",
+      "achievement",
+      "resume",
+      "cv",
+    ];
+
+    // --------------------------------
+    // COUNT SECTIONS
+    // --------------------------------
+
+    let sectionMatches = 0;
+
+    for (const sectionGroup of sections) {
+      const found = sectionGroup.some((keyword) =>
+        normalizedText.includes(keyword)
+      );
+
+      if (found) {
+        sectionMatches++;
+      }
+    }
+
+    // --------------------------------
+    // COUNT KEYWORDS
+    // --------------------------------
+
+    let keywordMatches = 0;
+
+    for (const keyword of keywords) {
+      if (normalizedText.includes(keyword)) {
+        keywordMatches++;
+      }
+    }
+
+    // --------------------------------
+    // CONTACT INFORMATION
+    // --------------------------------
+
+    const hasEmail =
+      /[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/.test(text);
+
+    const hasPhone =
+      /(?:\+91[\s-]?)?[6-9]\d{9}/.test(text.replace(/\s/g, ""));
+
+    let contactScore = 0;
+
+    if (hasEmail) contactScore++;
+    if (hasPhone) contactScore++;
+
+    // --------------------------------
+    // CALCULATE SCORE
+    // --------------------------------
+
+    const sectionScore = sectionMatches / sections.length;
+    const keywordScore = keywordMatches / keywords.length;
+    const contactScoreNormalized = contactScore / 2;
+
+    // Weighted final score
+    const finalScore =
+      sectionScore * 0.5 +
+      keywordScore * 0.3 +
+      contactScoreNormalized * 0.2;
+
+    const percentage = Math.round(finalScore * 100);
+
+    // --------------------------------
+    // FINAL DECISION
+    // --------------------------------
+
+    return {
+      isResume: finalScore >= 0.5,
+      score: percentage,
+      sectionsFound: sectionMatches,
+      totalSections: sections.length,
+      keywordsFound: keywordMatches,
+      totalKeywords: keywords.length,
+      hasEmail,
+      hasPhone,
+    };
+  } finally {
+    await parser.destroy();
+  }
+};
 
 const uploadResume = async (req, res) => {
   try {
@@ -104,7 +249,29 @@ const uploadResume = async (req, res) => {
     if (req.file.size > 5 * 1024 * 1024) {
       return res.status(400).json({ message: "File size must be under 5MB" });
     }
+        // Only PDF files are allowed for resumes
+    if (req.file.mimetype !== "application/pdf") {
+      return res.status(400).json({
+        message: "Only PDF files can be uploaded as resumes.",
+      });
+    }
 
+    // --------------------------------
+    // VALIDATE RESUME CONTENT
+    // --------------------------------
+
+    const validation = await validateResume(req.file.buffer);
+
+    console.log("Resume validation:", validation);
+
+    if (!validation.isResume) {
+      return res.status(400).json({
+        message:
+          validation.message ||
+          `This does not appear to be a resume. Resume score: ${validation.score}%. Please upload a proper resume.`,
+        score: validation.score,
+      });
+    }
     // Fetch existing user to clean up old Cloudinary file
     const existingUser = await User.findById(req.user.userId).select("resumeUrl");
     if (existingUser?.resumeUrl) {
