@@ -13,6 +13,7 @@ const {
   uploadProfilePicture,
   searchUsers,
   getRecentProfiles,
+  deleteAccount,
 } = require("../controllers/userController");
 
 router.post("/upload-resume", authMiddleware, upload.single("resume"), uploadResume);
@@ -23,6 +24,7 @@ router.post(
   uploadProfilePicture
 );
 router.get("/me", authMiddleware, getMyProfile);
+router.delete("/account", authMiddleware, deleteAccount);
 router.get("/search", searchUsers);
 router.get(
   "/recent-profiles",

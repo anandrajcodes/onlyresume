@@ -1,5 +1,6 @@
 const User = require("../models/User");
 const cloudinary = require("../config/cloudinary");
+const bcrypt = require("bcrypt");
 const { PDFParse } = require("pdf-parse");
 
 const getMyProfile = async (req, res) => {
@@ -407,6 +408,124 @@ const getRecentProfiles = async (req, res) => {
     });
   }
 };
+const deleteAccount = async (req, res) => {
+  try {
+    const { password } = req.body;
+
+    if (!password) {
+      return res.status(400).json({
+        message: "Password is required",
+      });
+    }
+
+    // Find the logged-in user
+    const user = await User.findById(req.user.userId);
+
+    if (!user) {
+      return res.status(404).json({
+        message: "User not found",
+      });
+    }
+
+    // Verify password
+    const isMatch = await bcrypt.compare(password, user.password);
+
+    if (!isMatch) {
+      return res.status(400).json({
+        message: "Incorrect password",
+      });
+    }
+
+    // --------------------------------
+    // DELETE RESUME FROM CLOUDINARY
+    // --------------------------------
+
+    if (user.resumeUrl) {
+      try {
+        const urlParts = user.resumeUrl.split("/");
+        const uploadIndex = urlParts.indexOf("upload");
+
+        if (uploadIndex !== -1) {
+          let publicIdParts = urlParts.slice(uploadIndex + 1);
+
+          // Remove version number if present
+          if (
+            publicIdParts[0] &&
+            publicIdParts[0].startsWith("v")
+          ) {
+            publicIdParts = publicIdParts.slice(1);
+          }
+
+          const publicId = publicIdParts
+            .join("/")
+            .replace(/\.[^/.]+$/, "");
+
+          await cloudinary.uploader.destroy(publicId, {
+            resource_type: "raw",
+          });
+        }
+      } catch (error) {
+        console.error(
+          "Resume Cloudinary cleanup failed:",
+          error.message
+        );
+      }
+    }
+
+    // --------------------------------
+    // DELETE PROFILE PICTURE
+    // --------------------------------
+
+    if (user.profilePicture) {
+      try {
+        const urlParts = user.profilePicture.split("/");
+        const uploadIndex = urlParts.indexOf("upload");
+
+        if (uploadIndex !== -1) {
+          let publicIdParts = urlParts.slice(uploadIndex + 1);
+
+          if (
+            publicIdParts[0] &&
+            publicIdParts[0].startsWith("v")
+          ) {
+            publicIdParts = publicIdParts.slice(1);
+          }
+
+          const publicId = publicIdParts
+            .join("/")
+            .replace(/\.[^/.]+$/, "");
+
+          await cloudinary.uploader.destroy(publicId, {
+            resource_type: "image",
+          });
+        }
+      } catch (error) {
+        console.error(
+          "Profile picture Cloudinary cleanup failed:",
+          error.message
+        );
+      }
+    }
+
+    // --------------------------------
+    // DELETE USER FROM MONGODB
+    // --------------------------------
+
+    await User.findByIdAndDelete(req.user.userId);
+
+    return res.status(200).json({
+      message: "Account deleted successfully",
+    });
+
+  } catch (error) {
+    console.error("deleteAccount error:", error);
+
+    return res.status(500).json({
+      message: "Failed to delete account. Please try again.",
+    });
+  }
+};
+
 
 module.exports = {
   getMyProfile,
@@ -416,4 +535,5 @@ module.exports = {
   getUserProfile,
   searchUsers,
   getRecentProfiles,
+  deleteAccount,
 };

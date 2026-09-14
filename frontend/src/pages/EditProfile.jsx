@@ -13,7 +13,7 @@ const EditProfile = () => {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
-const [uploadingImage, setUploadingImage] = useState(false);
+  const [uploadingImage, setUploadingImage] = useState(false);
   useEffect(() => {
     if (user) {
       setName(user.name || '');
@@ -21,12 +21,48 @@ const [uploadingImage, setUploadingImage] = useState(false);
       setSkillsInput(user.skills?.join(', ') || '');
     }
   }, [user]);
-
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [deletePassword, setDeletePassword] = useState("");
+  const [deletingAccount, setDeletingAccount] = useState(false);
+  const [deleteError, setDeleteError] = useState("");
   const handleLogout = () => {
     logout();
     navigate('/login');
   };
+  const handleDeleteAccount = async () => {
+    if (!deletePassword) {
+      setDeleteError("Please enter your password.");
+      return;
+    }
 
+    try {
+      setDeletingAccount(true);
+      setDeleteError("");
+
+      await api.delete("/user/account", {
+        data: {
+          password: deletePassword,
+        },
+      });
+
+      setShowDeleteModal(false);
+      setDeletePassword("");
+
+      // Logout existing user
+      logout();
+
+      // Redirect to login
+      navigate("/login");
+
+    } catch (error) {
+      setDeleteError(
+        error.response?.data?.message ||
+        "Failed to delete account."
+      );
+    } finally {
+      setDeletingAccount(false);
+    }
+  };
   const handleSubmit = async (e) => {
     e.preventDefault();
     setSaving(true);
@@ -43,29 +79,29 @@ const [uploadingImage, setUploadingImage] = useState(false);
     }
   };
   const handleImageUpload = async (e) => {
-  const file = e.target.files[0];
+    const file = e.target.files[0];
 
-  if (!file) return;
+    if (!file) return;
 
-  try {
-    setUploadingImage(true);
+    try {
+      setUploadingImage(true);
 
-    const formData = new FormData();
-    formData.append("image", file);
+      const formData = new FormData();
+      formData.append("image", file);
 
-    await api.post(
-      "/user/upload-profile-picture",
-      formData
-    );
+      await api.post(
+        "/user/upload-profile-picture",
+        formData
+      );
 
-    window.location.reload();
-  } catch (error) {
-    console.error(error);
-    alert("Failed to upload image");
-  } finally {
-    setUploadingImage(false);
-  }
-};
+      window.location.reload();
+    } catch (error) {
+      console.error(error);
+      alert("Failed to upload image");
+    } finally {
+      setUploadingImage(false);
+    }
+  };
 
   return (
     <div className="min-h-screen bg-background text-on-background font-body-md">
@@ -155,33 +191,33 @@ const [uploadingImage, setUploadingImage] = useState(false);
           {/* Profile Form */}
           <form className="space-y-lg" onSubmit={handleSubmit}>
             <div className="flex flex-col items-center mb-8">
-  <div className="w-32 h-32 rounded-full overflow-hidden border border-outline-variant mb-4">
-    {user?.profilePicture ? (
-      <img
-        src={user.profilePicture}
-        alt="Profile"
-        className="w-full h-full object-cover"
-      />
-    ) : (
-      <div className="w-full h-full bg-surface-container flex items-center justify-center text-3xl font-bold text-primary">
-        {user?.username?.charAt(0)?.toUpperCase()}
-      </div>
-    )}
-  </div>
+              <div className="w-32 h-32 rounded-full overflow-hidden border border-outline-variant mb-4">
+                {user?.profilePicture ? (
+                  <img
+                    src={user.profilePicture}
+                    alt="Profile"
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  <div className="w-full h-full bg-surface-container flex items-center justify-center text-3xl font-bold text-primary">
+                    {user?.username?.charAt(0)?.toUpperCase()}
+                  </div>
+                )}
+              </div>
 
-  <input
-    type="file"
-    accept="image/*"
-    onChange={handleImageUpload}
-    className="text-sm"
-  />
+              <input
+                type="file"
+                accept="image/*"
+                onChange={handleImageUpload}
+                className="text-sm"
+              />
 
-  {uploadingImage && (
-    <p className="mt-2 text-primary">
-      Uploading...
-    </p>
-  )}
-</div>
+              {uploadingImage && (
+                <p className="mt-2 text-primary">
+                  Uploading...
+                </p>
+              )}
+            </div>
             {/* Identity Grid */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-md">
               <div className="flex flex-col gap-base">
@@ -254,7 +290,30 @@ const [uploadingImage, setUploadingImage] = useState(false);
               </button>
             </div>
           </form>
+          <div className="mt-12 border-t border-outline-variant pt-8">
+            <h2 className="text-xl font-semibold text-error">
+              Danger Zone
+            </h2>
+
+            <p className="mt-2 text-sm text-on-surface-variant">
+              Permanently delete your OnlyResume account and all
+              associated profile data.
+            </p>
+
+            <button
+              type="button"
+              onClick={() => {
+                setDeleteError("");
+                setDeletePassword("");
+                setShowDeleteModal(true);
+              }}
+              className="mt-5 px-5 py-3 bg-error text-on-error rounded-lg font-semibold hover:opacity-90 transition"
+            >
+              Delete Account
+            </button>
+          </div>
         </div>
+
 
         {/* Footer */}
         <footer className="w-full py-xl border-t border-outline-variant bg-surface-container-lowest">
@@ -263,6 +322,70 @@ const [uploadingImage, setUploadingImage] = useState(false);
           </div>
         </footer>
       </main>
+      {/* Delete Account Modal */}
+      {showDeleteModal && (
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 px-4">
+          <div className="w-[90vw] max-w-[500px] bg-surface-container-high border border-outline-variant rounded-xl p-8 shadow-2xl">
+            <h2 className="font-display-lg text-3xl text-on-surface">
+              Hate to see you go 💔
+            </h2>
+
+            <p className="mt-3 text-sm text-on-surface-variant">
+              We're sorry to see you leave. Your account and profile
+              data will be permanently deleted.
+            </p>
+
+            <label
+              htmlFor="delete-password"
+              className="block mt-6 mb-2 font-label-sm text-on-surface-variant uppercase"
+            >
+              Enter your password
+            </label>
+
+            <input
+              id="delete-password"
+              type="password"
+              value={deletePassword}
+              onChange={(e) => setDeletePassword(e.target.value)}
+              placeholder="Enter your password"
+              autoFocus
+              className="w-full bg-surface-container border border-outline-variant px-4 py-3 rounded text-on-surface focus:outline-none focus:border-primary transition-all"
+            />
+
+            {deleteError && (
+              <p className="mt-3 text-sm text-error">
+                {deleteError}
+              </p>
+            )}
+
+            <div className="flex justify-end gap-3 mt-6">
+
+              <button
+                type="button"
+                disabled={deletingAccount}
+                onClick={() => {
+                  setShowDeleteModal(false);
+                  setDeletePassword("");
+                  setDeleteError("");
+                }}
+                className="px-5 py-2 text-on-surface-variant hover:text-on-surface transition-colors"
+              >
+                Cancel
+              </button>
+
+              <button
+                type="button"
+                disabled={deletingAccount}
+                onClick={handleDeleteAccount}
+                className="px-5 py-2 bg-error text-on-error font-bold rounded hover:opacity-90 transition-all disabled:opacity-50"
+              >
+                {deletingAccount ? "Deleting..." : "Delete Account"}
+              </button>
+
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Mobile Bottom Nav */}
       <nav className="md:hidden fixed bottom-0 left-0 w-full bg-surface border-t border-outline-variant flex justify-around items-center py-sm z-50">
@@ -284,7 +407,10 @@ const [uploadingImage, setUploadingImage] = useState(false);
         </span>
       </nav>
     </div>
+
   );
+
+
 };
 
 export default EditProfile;
