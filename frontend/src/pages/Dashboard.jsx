@@ -1,10 +1,21 @@
-import { useContext } from 'react';
+import { useContext, useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { AuthContext } from '../context/AuthContext';
 
 const Dashboard = () => {
   const { user, loading, logout } = useContext(AuthContext);
   const navigate = useNavigate();
+
+  const [showResumePopup, setShowResumePopup] = useState(false);
+
+  useEffect(() => {
+    const popupClosed =
+      localStorage.getItem("onlyresume_resume_popup_closed");
+
+    if (!popupClosed && !user?.resumeUrl) {
+      setShowResumePopup(true);
+    }
+  }, [user?.resumeUrl]);
 
   const handleLogout = () => {
     logout();
@@ -235,6 +246,83 @@ const Dashboard = () => {
           </div>
         </footer>
       </main>
+
+{/* Resume Onboarding Popup */}
+{showResumePopup && !user?.resumeUrl && (
+  <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/70 px-4">
+
+    <div className="relative w-[90vw] max-w-[520px] min-w-[320px] flex-shrink-0 bg-surface-container-high border border-outline-variant rounded-2xl p-8 shadow-2xl">
+
+      {/* Close Button */}
+      <button
+        type="button"
+        onClick={() => {
+          setShowResumePopup(false);
+          localStorage.setItem(
+            "onlyresume_resume_popup_closed",
+            "true"
+          );
+        }}
+        className="absolute top-4 right-4 w-9 h-9 flex items-center justify-center rounded-full text-on-surface-variant hover:bg-surface-container-highest hover:text-on-surface transition-all"
+        aria-label="Close"
+      >
+        <span className="material-symbols-outlined">
+          close
+        </span>
+      </button>
+
+      {/* Icon */}
+      <div className="w-14 h-14 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center mb-6">
+        <span className="material-symbols-outlined text-primary text-3xl">
+          description
+        </span>
+      </div>
+
+      {/* Heading */}
+      <h2 className="font-display-lg text-3xl text-on-surface pr-10">
+        Complete your profile
+      </h2>
+
+      {/* Description */}
+      <p className="mt-4 text-on-surface-variant leading-relaxed">
+        Upload your resume and we'll automatically fill in
+        your profile details such as your name and skills.
+      </p>
+
+      <p className="mt-3 text-sm text-on-surface-variant leading-relaxed">
+        You can review and edit these details anytime from{" "}
+        <span className="text-primary font-medium">
+          Profile Settings
+        </span>.
+      </p>
+
+      {/* Upload Button */}
+      <Link
+        to="/upload-resume"
+        onClick={() => {
+          setShowResumePopup(false);
+          localStorage.setItem(
+            "onlyresume_resume_popup_closed",
+            "true"
+          );
+        }}
+        className="mt-7 w-full bg-primary text-on-primary py-3 px-5 rounded-lg font-semibold flex items-center justify-center gap-2 hover:opacity-90 transition-all"
+      >
+        <span className="material-symbols-outlined">
+          upload_file
+        </span>
+
+        Upload Resume
+      </Link>
+
+      {/* Bottom text */}
+      <p className="mt-4 text-center text-xs text-on-surface-variant">
+        You can also do this later from the My Resume section.
+      </p>
+
+    </div>
+  </div>
+)}
 
       {/* BottomNavBar (Mobile Only) */}
       <nav className="md:hidden fixed bottom-0 left-0 w-full bg-surface border-t border-outline-variant flex justify-around items-center py-sm z-50">

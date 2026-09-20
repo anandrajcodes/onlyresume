@@ -205,12 +205,25 @@ const EditProfile = () => {
                 )}
               </div>
 
-              <input
-                type="file"
-                accept="image/*"
-                onChange={handleImageUpload}
-                className="text-sm"
-              />
+             <div className="flex flex-col items-center mt-4">
+  <label
+    htmlFor="profile-picture"
+    className="cursor-pointer px-5 py-2.5 bg-primary text-on-primary rounded-lg font-medium hover:opacity-90 transition-all flex items-center gap-2"
+  >
+    <span className="material-symbols-outlined text-[20px]">
+      upload
+    </span>
+    Upload Picture
+  </label>
+
+  <input
+    id="profile-picture"
+    type="file"
+    accept="image/*"
+    onChange={handleImageUpload}
+    className="hidden"
+  />
+</div>
 
               {uploadingImage && (
                 <p className="mt-2 text-primary">

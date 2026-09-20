@@ -32,34 +32,29 @@ const userSchema = new mongoose.Schema(
       default: "",
     },
 
-    bio: {
-  type: String,
-  default: "",
-},
+    resumeUrl: {
+      type: String,
+      default: "",
+    },
 
-resumeUrl: {
-  type: String,
-  default: "",
-},
+    profilePicture: {
+      type: String,
+      default: "",
+    },
 
-profilePicture: {
-  type: String,
-  default: "",
-},
+    resumeOriginalName: {
+      type: String,
+      default: "",
+    },
 
-resumeOriginalName: {
-  type: String,
-  default: "",
-},
+    resumeUploadedAt: {
+      type: Date,
+    },
 
-resumeUploadedAt: {
-  type: Date,
-},
-
-views: {
-  type: Number,
-  default: 0,
-},
+    views: {
+      type: Number,
+      default: 0,
+    },
   },
   {
     timestamps: true,

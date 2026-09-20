@@ -103,14 +103,19 @@ const validateResume = async (buffer) => {
     const result = await parser.getText();
     const text = result.text || "";
 
-    // Convert everything to lowercase
+    // --------------------------------
+    // NORMALIZE TEXT
+    // --------------------------------
+
     const normalizedText = text
       .toLowerCase()
       .replace(/\s+/g, " ")
       .trim();
 
-    // If almost no text was extracted, this may be
-    // an image-only/scanned PDF.
+    // --------------------------------
+    // CHECK MINIMUM TEXT
+    // --------------------------------
+
     if (normalizedText.length < 100) {
       return {
         isResume: false,
@@ -207,14 +212,13 @@ const validateResume = async (buffer) => {
     if (hasPhone) contactScore++;
 
     // --------------------------------
-    // CALCULATE SCORE
+    // CALCULATE RESUME SCORE
     // --------------------------------
 
     const sectionScore = sectionMatches / sections.length;
     const keywordScore = keywordMatches / keywords.length;
     const contactScoreNormalized = contactScore / 2;
 
-    // Weighted final score
     const finalScore =
       sectionScore * 0.5 +
       keywordScore * 0.3 +
@@ -223,18 +227,160 @@ const validateResume = async (buffer) => {
     const percentage = Math.round(finalScore * 100);
 
     // --------------------------------
-    // FINAL DECISION
+    // EXTRACT NAME
+    // --------------------------------
+
+    let extractedName = "";
+
+    const lines = text
+      .split("\n")
+      .map((line) => line.trim())
+      .filter(Boolean);
+
+    const ignoredNameWords = [
+      "resume",
+      "curriculum vitae",
+      "cv",
+      "profile",
+      "contact",
+      "email",
+      "phone",
+      "mobile",
+      "linkedin",
+      "github",
+    ];
+
+    for (const line of lines.slice(0, 10)) {
+      const lowerLine = line.toLowerCase();
+
+      // Skip obvious headings
+      if (
+        ignoredNameWords.some((word) =>
+          lowerLine.includes(word)
+        )
+      ) {
+        continue;
+      }
+
+      // Skip lines containing email/phone
+      if (
+        /@/.test(line) ||
+        /\d{7,}/.test(line)
+      ) {
+        continue;
+      }
+
+      // Name should generally contain only letters, spaces, dots or hyphens
+      if (
+        /^[A-Za-z][A-Za-z .'-]{2,50}$/.test(line)
+      ) {
+        extractedName = line;
+        break;
+      }
+    }
+
+    // --------------------------------
+    // EXTRACT SKILLS
+    // --------------------------------
+
+    const skillDictionary = [
+      // Programming Languages
+      "C",
+      "C++",
+      "C#",
+      "Java",
+      "Python",
+      "JavaScript",
+      "TypeScript",
+      "Go",
+      "Rust",
+      "PHP",
+
+      // Frontend
+      "HTML",
+      "CSS",
+      "React",
+      "React.js",
+      "Next.js",
+      "Angular",
+      "Vue.js",
+      "Tailwind CSS",
+      "Bootstrap",
+
+      // Backend
+      "Node.js",
+      "Express.js",
+      "FastAPI",
+      "Django",
+      "Spring Boot",
+
+      // Databases
+      "MongoDB",
+      "MySQL",
+      "PostgreSQL",
+      "SQLite",
+      "Redis",
+
+      // Tools
+      "Git",
+      "GitHub",
+      "Docker",
+      "AWS",
+      "Firebase",
+      "Supabase",
+
+      // Data / AI
+      "Machine Learning",
+      "Deep Learning",
+      "Artificial Intelligence",
+      "Data Science",
+      "Pandas",
+      "NumPy",
+      "TensorFlow",
+      "PyTorch",
+      "OpenCV",
+
+      // CS / Other
+      "Data Structures",
+      "Algorithms",
+      "DSA",
+      "REST API",
+      "REST APIs",
+      "SQL",
+    ];
+
+    const extractedSkills = [];
+
+    for (const skill of skillDictionary) {
+      const skillRegex = new RegExp(
+        `(^|[^a-zA-Z0-9])${skill.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?=$|[^a-zA-Z0-9])`,
+        "i"
+      );
+
+      if (skillRegex.test(text)) {
+        extractedSkills.push(skill);
+      }
+    }
+
+    // --------------------------------
+    // FINAL RESULT
     // --------------------------------
 
     return {
       isResume: finalScore >= 0.5,
       score: percentage,
+
       sectionsFound: sectionMatches,
       totalSections: sections.length,
+
       keywordsFound: keywordMatches,
       totalKeywords: keywords.length,
+
       hasEmail,
       hasPhone,
+
+      extractedName,
+      extractedSkills,
     };
   } finally {
     await parser.destroy();
@@ -244,13 +390,25 @@ const validateResume = async (buffer) => {
 const uploadResume = async (req, res) => {
   try {
     if (!req.file) {
-      return res.status(400).json({ message: "No file uploaded" });
+      return res.status(400).json({
+        message: "No file uploaded",
+      });
     }
 
+    // --------------------------------
+    // FILE SIZE CHECK
+    // --------------------------------
+
     if (req.file.size > 5 * 1024 * 1024) {
-      return res.status(400).json({ message: "File size must be under 5MB" });
+      return res.status(400).json({
+        message: "File size must be under 5MB",
+      });
     }
-        // Only PDF files are allowed for resumes
+
+    // --------------------------------
+    // PDF CHECK
+    // --------------------------------
+
     if (req.file.mimetype !== "application/pdf") {
       return res.status(400).json({
         message: "Only PDF files can be uploaded as resumes.",
@@ -258,7 +416,7 @@ const uploadResume = async (req, res) => {
     }
 
     // --------------------------------
-    // VALIDATE RESUME CONTENT
+    // VALIDATE + EXTRACT RESUME DATA
     // --------------------------------
 
     const validation = await validateResume(req.file.buffer);
@@ -273,29 +431,70 @@ const uploadResume = async (req, res) => {
         score: validation.score,
       });
     }
-    // Fetch existing user to clean up old Cloudinary file
-    const existingUser = await User.findById(req.user.userId).select("resumeUrl");
-    if (existingUser?.resumeUrl) {
+
+    // --------------------------------
+    // GET EXISTING USER
+    // --------------------------------
+
+    const existingUser = await User.findById(req.user.userId);
+
+    if (!existingUser) {
+      return res.status(404).json({
+        message: "User not found",
+      });
+    }
+
+    // --------------------------------
+    // DELETE OLD RESUME FROM CLOUDINARY
+    // --------------------------------
+
+    if (existingUser.resumeUrl) {
       try {
-        // Extract public_id from the URL
         const urlParts = existingUser.resumeUrl.split("/");
         const uploadIndex = urlParts.indexOf("upload");
+
         if (uploadIndex !== -1) {
-          // Skip version segment if present (v1234567890)
           let publicIdParts = urlParts.slice(uploadIndex + 1);
-          if (publicIdParts[0] && publicIdParts[0].startsWith("v")) {
+
+          // Remove version number if present
+          if (
+            publicIdParts[0] &&
+            publicIdParts[0].startsWith("v")
+          ) {
             publicIdParts = publicIdParts.slice(1);
           }
-          const publicId = publicIdParts.join("/").replace(/\.[^/.]+$/, "");
+
+          const publicId = publicIdParts
+            .join("/")
+            .replace(/\.[^/.]+$/, "");
+
           await cloudinary.uploader.destroy(publicId);
         }
       } catch (cleanupErr) {
-        console.error("Old resume cleanup failed (non-fatal):", cleanupErr.message);
+        console.error(
+          "Old resume cleanup failed (non-fatal):",
+          cleanupErr.message
+        );
       }
     }
 
-    const safeFilename = req.file.originalname.replace(/[^a-zA-Z0-9._-]/g, "_");
-    const filenameWithoutExt = safeFilename.replace(/\.pdf$/i, "");
+    // --------------------------------
+    // PREPARE FILE NAME
+    // --------------------------------
+
+    const safeFilename = req.file.originalname.replace(
+      /[^a-zA-Z0-9._-]/g,
+      "_"
+    );
+
+    const filenameWithoutExt = safeFilename.replace(
+      /\.pdf$/i,
+      ""
+    );
+
+    // --------------------------------
+    // UPLOAD NEW RESUME TO CLOUDINARY
+    // --------------------------------
 
     const result = await new Promise((resolve, reject) => {
       cloudinary.uploader
@@ -306,33 +505,86 @@ const uploadResume = async (req, res) => {
             public_id: `${req.user.userId}-${Date.now()}-${filenameWithoutExt}`,
           },
           (error, result) => {
-            if (error) reject(error);
-            else resolve(result);
+            if (error) {
+              reject(error);
+            } else {
+              resolve(result);
+            }
           }
         )
         .end(req.file.buffer);
     });
+
     console.log("CLOUDINARY RESULT");
     console.log(result);
 
+    // --------------------------------
+    // PREPARE PROFILE UPDATE
+    // --------------------------------
+
+    const updateData = {
+      resumeUrl: result.secure_url,
+      resumeOriginalName: req.file.originalname,
+      resumeUploadedAt: new Date(),
+    };
+
+    // Automatically add extracted name
+    // ONLY if user doesn't already have a name
+    if (
+      !existingUser.name &&
+      validation.extractedName
+    ) {
+      updateData.name = validation.extractedName;
+    }
+
+    // Automatically add extracted skills
+    // ONLY if user doesn't already have skills
+    if (
+      (!existingUser.skills ||
+        existingUser.skills.length === 0) &&
+      validation.extractedSkills &&
+      validation.extractedSkills.length > 0
+    ) {
+      updateData.skills = validation.extractedSkills;
+    }
+
+    // --------------------------------
+    // UPDATE USER IN MONGODB
+    // --------------------------------
+
     const user = await User.findByIdAndUpdate(
       req.user.userId,
+      updateData,
       {
-        resumeUrl: result.secure_url,
-        resumeOriginalName: req.file.originalname,
-        resumeUploadedAt: new Date(),
-      },
-      { returnDocument: "after" }
+        returnDocument: "after",
+      }
     ).select("-password");
+
+    // --------------------------------
+    // RESPONSE
+    // --------------------------------
 
     res.status(200).json({
       message: "Resume uploaded successfully",
+
       resumeUrl: user.resumeUrl,
       resumeOriginalName: user.resumeOriginalName,
+
+      // Extracted information
+      extractedName: validation.extractedName || "",
+      extractedSkills: validation.extractedSkills || [],
+
+      // Final profile information
+      profileName: user.name,
+      profileSkills: user.skills,
     });
+
   } catch (error) {
     console.error("uploadResume error:", error);
-    res.status(500).json({ message: "Failed to upload resume. Please try again." });
+
+    res.status(500).json({
+      message: "Failed to upload resume. Please try again.",
+    });
   }
 };
 

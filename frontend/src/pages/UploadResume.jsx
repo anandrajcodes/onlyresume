@@ -9,6 +9,11 @@ const UploadResume = () => {
     const [uploadError, setUploadError] = useState('');
     const [uploadSuccess, setUploadSuccess] = useState(false);
 
+    const [extractedData, setExtractedData] = useState({
+        name: "",
+        skills: [],
+    });
+
     const navigate = useNavigate();
     const { user, logout } = useContext(AuthContext);
 
@@ -20,6 +25,12 @@ const UploadResume = () => {
     const handleFileChange = (e) => {
         setUploadError('');
         setUploadSuccess(false);
+
+        setExtractedData({
+            name: "",
+            skills: [],
+        });
+
         setFile(e.target.files[0]);
     };
 
@@ -41,8 +52,17 @@ const UploadResume = () => {
             const formData = new FormData();
             formData.append("resume", file);
 
-            await api.post("/user/upload-resume", formData, {
-                headers: { "Content-Type": "multipart/form-data" },
+            const response = await api.post("/user/upload-resume", formData, {
+                headers: {
+                    "Content-Type": "multipart/form-data",
+                },
+            });
+
+            const data = response.data;
+
+            setExtractedData({
+                name: data.profileName || data.extractedName || "",
+                skills: data.profileSkills || data.extractedSkills || [],
             });
 
             setUploadSuccess(true);
@@ -138,8 +158,60 @@ const UploadResume = () => {
                         </div>
                     )}
                     {uploadSuccess && (
-                        <div className="mb-md p-md bg-primary/10 border border-primary/30 rounded-lg">
-                            <p className="text-primary font-body-md">✅ Resume uploaded successfully!</p>
+                        <div className="mb-xl p-xl bg-primary/10 border border-primary/30 rounded-xl">
+
+                            <div className="flex items-start gap-md">
+                                <span className="material-symbols-outlined text-primary text-2xl">
+                                    check_circle
+                                </span>
+
+                                <div className="flex-1">
+                                    <h3 className="font-headline-md text-on-surface text-xl">
+                                        Resume uploaded successfully
+                                    </h3>
+
+                                    <p className="mt-1 text-sm text-on-surface-variant">
+                                        We found these details from your resume.
+                                    </p>
+
+                                    {/* Name */}
+                                    {extractedData.name && (
+                                        <div className="mt-5">
+                                            <p className="font-label-sm text-on-surface-variant uppercase tracking-wider">
+                                                Name
+                                            </p>
+
+                                            <p className="mt-1 text-on-surface font-medium">
+                                                {extractedData.name}
+                                            </p>
+                                        </div>
+                                    )}
+
+                                    {/* Skills */}
+                                    {extractedData.skills.length > 0 && (
+                                        <div className="mt-5">
+                                            <p className="font-label-sm text-on-surface-variant uppercase tracking-wider">
+                                                Skills
+                                            </p>
+
+                                            <div className="flex flex-wrap gap-2 mt-2">
+                                                {extractedData.skills.map((skill, index) => (
+                                                    <span
+                                                        key={`${skill}-${index}`}
+                                                        className="px-3 py-1.5 bg-surface-container-highest border border-outline-variant rounded-full text-sm text-primary"
+                                                    >
+                                                        {skill}
+                                                    </span>
+                                                ))}
+                                            </div>
+                                        </div>
+                                    )}
+
+                                    <p className="mt-5 text-xs text-on-surface-variant">
+                                        These details have been added to your profile automatically.
+                                    </p>
+                                </div>
+                            </div>
                         </div>
                     )}
 
