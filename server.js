@@ -8,6 +8,7 @@ const mongoose = require("mongoose");
 const userRoute = require("./routes/userRoute");
 const testRoute = require("./routes/testRoute");
 const authRoute = require("./routes/authRoute");
+const adminRoute = require("./routes/adminRoute");
 
 const app = express();
 
@@ -26,6 +27,7 @@ app.use(express.json());
 app.use("/api/user", userRoute);
 app.use("/api", testRoute);
 app.use("/api/auth", authRoute);
+app.use("/api/admin", adminRoute);
 
 // Multer error handler
 app.use((err, req, res, next) => {

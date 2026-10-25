@@ -1,3 +1,4 @@
+
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 
 import Home from "./pages/Home";
@@ -8,6 +9,7 @@ import EditProfile from "./pages/EditProfile";
 import Profile from "./pages/Profile";
 import UploadResume from "./pages/UploadResume";
 import Search from "./pages/Search";
+import Admin from "./pages/Admin";
 import ProtectedRoute from "./routes/ProtectedRoute";
 
 function App() {
@@ -17,6 +19,9 @@ function App() {
         <Route path="/" element={<Home />} />
         <Route path="/signup" element={<Signup />} />
         <Route path="/login" element={<Login />} />
+
+        <Route path="/admin" element={<Admin />} />
+
         <Route
           path="/dashboard"
           element={
@@ -25,6 +30,7 @@ function App() {
             </ProtectedRoute>
           }
         />
+
         <Route
           path="/edit-profile"
           element={
@@ -33,7 +39,7 @@ function App() {
             </ProtectedRoute>
           }
         />
-        <Route path="/:username" element={<Profile />} />
+
         <Route
           path="/upload-resume"
           element={
@@ -42,14 +48,9 @@ function App() {
             </ProtectedRoute>
           }
         />
-        <Route
-          path="/search"
-          element={
-            
-              <Search />
-            
-          }
-        />
+
+        <Route path="/search" element={<Search />} />
+        <Route path="/:username" element={<Profile />} />
       </Routes>
     </BrowserRouter>
   );
