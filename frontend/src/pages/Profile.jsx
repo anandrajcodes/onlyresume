@@ -2,6 +2,7 @@ import { useState, useEffect, useContext } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { AuthContext } from '../context/AuthContext';
 import api from '../services/api';
+import './PublicProfile.css';
 
 const Profile = () => {
   const { username } = useParams();
@@ -14,6 +15,7 @@ const Profile = () => {
     const fetchProfile = async () => {
       try {
         setLoading(true);
+        setNotFound(false);
         const res = await api.get(`/user/${username}`);
         setProfile(res.data.user || res.data);
       } catch (err) {
@@ -24,6 +26,7 @@ const Profile = () => {
         setLoading(false);
       }
     };
+
     if (username) fetchProfile();
   }, [username]);
 
@@ -40,169 +43,170 @@ const Profile = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
-        <p className="text-on-surface-variant font-body-md">Loading profile...</p>
+      <div className="or-public-state">
+        <div className="or-public-loader" />
+        <p>Loading profile...</p>
       </div>
     );
   }
 
   if (notFound) {
     return (
-      <div className="min-h-screen bg-background flex flex-col items-center justify-center gap-md">
-        <h1 className="text-headline-lg text-on-surface font-display-lg">Profile Not Found</h1>
-        <p className="text-on-surface-variant">@{username} doesn't exist on ONLYRESUME.</p>
-        <Link to="/" className="text-primary hover:underline">Go Home</Link>
+      <div className="or-public-state">
+        <div className="or-public-notfound-icon">?</div>
+        <p className="or-public-eyebrow">ONLYRESUME DIRECTORY</p>
+        <h1>Profile not found</h1>
+        <p className="or-public-muted">@{username} doesn’t exist on ONLYRESUME.</p>
+        <Link to="/" className="or-public-button or-public-button-primary">Go home <span aria-hidden="true">↗</span></Link>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-background text-on-background font-body-md">
-      {/* Top Navigation Bar */}
-      <nav className="fixed top-0 w-full z-50 bg-surface dark:bg-surface border-b border-outline-variant">
-        <div className="flex justify-between items-center h-16 px-gutter max-w-container-max mx-auto">
-          <div className="font-display-lg text-headline-md text-primary dark:text-primary tracking-tight">
-            <Link to="/">ONLYRESUME</Link>
-          </div>
-          <div className="hidden md:flex items-center gap-md">
-            <Link className="text-on-surface-variant font-body-md text-body-md hover:text-primary transition-colors duration-200" to="/search">Explore</Link>
-          </div>
-          <div className="flex items-center gap-sm">
-            {!currentUser ? (
-              <>
-                <Link to="/login" className="px-md py-xs font-label-sm text-label-sm border border-outline-variant hover:border-primary transition-all rounded">Log In</Link>
-                <Link to="/signup" className="px-md py-xs font-label-sm text-label-sm bg-primary-container text-on-primary-container rounded hover:opacity-90 transition-all">Get Started</Link>
-              </>
-            ) : (
-              <Link to="/dashboard" className="px-md py-xs font-label-sm text-label-sm text-primary hover:underline transition-all">Dashboard</Link>
-            )}
-          </div>
+    <div className="or-public-page">
+      <nav className="or-public-nav">
+        <Link to="/" className="or-public-brand">
+          <span className="or-public-brand-mark">O</span>
+          <span>ONLY<span>RESUME</span></span>
+        </Link>
+
+        <div className="or-public-nav-links">
+          <Link to="/search" className="or-public-nav-link">Explore talent <span aria-hidden="true">↗</span></Link>
+          {!currentUser ? (
+            <div className="or-public-nav-actions">
+              <Link to="/login" className="or-public-button or-public-button-quiet">Log in</Link>
+              <Link to="/signup" className="or-public-button or-public-button-primary">Create profile <span aria-hidden="true">↗</span></Link>
+            </div>
+          ) : (
+            <Link to="/dashboard" className="or-public-button or-public-button-primary">Dashboard <span aria-hidden="true">↗</span></Link>
+          )}
         </div>
       </nav>
 
-      {/* Main Content */}
-      <main className="pt-xl pb-xl">
-        <div className="max-w-container-max mx-auto px-gutter">
-          {/* Header Section */}
-          <header className="grid grid-cols-1 lg:grid-cols-12 gap-lg mb-xl pt-lg">
-            <div className="lg:col-span-4 flex justify-center lg:justify-start">
-  <div className="w-98 h-98 rounded-full overflow-hidden border-4 border-outline-variant shadow-lg bg-surface-container-highest">
-    {profile?.profilePicture ? (
-      <img
-        src={profile.profilePicture}
-        alt={profile.username}
-        className="w-full h-full object-cover"
-      />
-    ) : (
-      <div className="w-full h-full flex items-center justify-center text-6xl font-bold text-primary">
-        {profile?.username?.charAt(0).toUpperCase()}
-      </div>
-    )}
-  </div>
-</div>
-            <div className="lg:col-span-8">
-              <div className="flex flex-col gap-base mb-sm">
-                {profile?.name && (
-                  <h1 className="font-display-lg text-display-lg text-on-surface">{profile.name}</h1>
+      <main className="or-public-main">
+        <div className="or-public-breadcrumb">
+          <Link to="/">Home</Link><span>/</span><Link to="/search">Directory</Link><span>/</span><span>@{profile?.username}</span>
+        </div>
+
+        <section className="or-public-hero">
+          <div className="or-public-profile-topline">
+            <span className="or-public-live-dot" />
+            PUBLIC PROFILE
+            <span className="or-public-topline-divider" />
+            <span>ONLYRESUME DIRECTORY</span>
+          </div>
+
+          <div className="or-public-profile-grid">
+            <div className="or-public-avatar-wrap">
+              <div className="or-public-avatar">
+                {profile?.profilePicture ? (
+                  <img src={profile.profilePicture} alt={profile.username || 'Profile'} />
+                ) : (
+                  <span>{(profile?.name || profile?.username || '?').charAt(0).toUpperCase()}</span>
                 )}
-                <p className="font-label-sm text-label-sm text-on-surface-variant">@{profile?.username}</p>
               </div>
-              <div className="editorial-line mb-md w-full border-b border-outline-variant"></div>
-              {profile?.bio && (
-                <p className="font-body-lg text-body-lg text-on-surface-variant max-w-2xl mb-md">{profile.bio}</p>
+              <div className="or-public-avatar-caption"><span className="or-public-live-dot" /> Available profile</div>
+            </div>
+
+            <div className="or-public-profile-copy">
+              <p className="or-public-eyebrow">PROFESSIONAL PROFILE</p>
+              <h1>{profile?.name || profile?.username}</h1>
+              <p className="or-public-username">@{profile?.username}</p>
+              {profile?.bio ? (
+                <p className="or-public-bio">{profile.bio}</p>
+              ) : (
+                <p className="or-public-bio or-public-muted">This person hasn’t added a bio yet.</p>
               )}
+
               {profile?.skills && profile.skills.length > 0 && (
-                <div className="flex flex-wrap gap-xs mb-lg">
+                <div className="or-public-skills">
                   {profile.skills.map((skill, i) => (
-                    <span key={i} className="px-sm py-base bg-surface-container border border-outline-variant text-on-surface-variant font-label-sm text-label-sm rounded">
-                      {skill}
-                    </span>
+                    <span className="or-public-skill" key={`${skill}-${i}`}>{skill}</span>
                   ))}
                 </div>
               )}
             </div>
-            <div className="lg:col-span-4 flex flex-col justify-end">
-              <div className="glass-card p-md border border-outline-variant rounded-lg">
-                <div className="flex justify-between items-end">
-                  <div>
-                    <p className="font-label-sm text-label-sm text-on-surface-variant mb-xs">PROFILE VIEWS</p>
-                    <span className="font-display-lg text-headline-lg text-primary">{profile?.views?.toLocaleString() || 0}</span>
-                  </div>
-                </div>
+
+            <aside className="or-public-profile-aside">
+              <div className="or-public-stat-card">
+                <span className="or-public-stat-label">PROFILE VIEWS</span>
+                <strong>{profile?.views?.toLocaleString() || 0}</strong>
+                <span className="or-public-stat-footnote">People who viewed this page</span>
               </div>
-              {profile?.resumeUrl && (
-                <button
-                  onClick={handleDownload}
-                  className="mt-md w-full bg-primary-container text-on-primary-container font-label-sm text-label-sm py-md flex items-center justify-center gap-sm group hover:opacity-90 transition-all rounded"
-                >
-                  <span className="material-symbols-outlined group-hover:translate-y-0.5 transition-transform">download</span>
-                  DOWNLOAD THE RESUME (PDF)
+              {profile?.resumeUrl ? (
+                <button onClick={handleDownload} className="or-public-button or-public-button-primary or-public-download">
+                  <span className="or-public-download-icon" aria-hidden="true">↓</span>
+                  Download resume <span className="or-public-button-arrow" aria-hidden="true">↗</span>
                 </button>
+              ) : (
+                <div className="or-public-no-resume-note">Resume hasn’t been uploaded yet.</div>
               )}
-            </div>
-          </header>
+              <p className="or-public-private-note"><span aria-hidden="true">↗</span> A shareable professional profile</p>
+            </aside>
+          </div>
+        </section>
 
-          {/* Resume Preview Section */}
+        <section className="or-public-resume-section">
+          <div className="or-public-section-heading">
+            <div>
+              <p className="or-public-eyebrow">THE DOCUMENT</p>
+              <h2>Resume <span className="or-public-heading-dot">.</span></h2>
+            </div>
+            {profile?.resumeUrl && (
+              <a href={profile.resumeUrl} target="_blank" rel="noopener noreferrer" className="or-public-open-link">
+                Open PDF in new tab <span aria-hidden="true">↗</span>
+              </a>
+            )}
+          </div>
+
           {profile?.resumeUrl ? (
-            <section className="mt-xl relative">
-              <div className="flex justify-between items-center mb-md">
-                <h2 className="font-headline-md text-headline-md text-on-surface">Resume</h2>
-                <a
-                  href={profile.resumeUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="px-md py-xs border border-outline-variant text-on-surface font-label-sm hover:border-primary hover:text-primary transition-all rounded flex items-center gap-xs"
-                >
-                  <span className="material-symbols-outlined text-sm">open_in_new</span>
-                  Open PDF
-                </a>
+            <div className="or-public-pdf-frame">
+              <div className="or-public-pdf-toolbar">
+                <div className="or-public-pdf-file">
+                  <span className="or-public-pdf-icon">PDF</span>
+                  <div><strong>{profile.resumeOriginalName || `${profile.username}-resume.pdf`}</strong><span>Resume document</span></div>
+                </div>
+                <span className="or-public-pdf-status"><span className="or-public-live-dot" /> Preview</span>
               </div>
-              <div className="bg-surface-container-low border border-outline-variant rounded-xl overflow-hidden">
-                <iframe
-                  src={profile.resumeUrl}
-                  className="w-full h-[600px] md:h-[800px]"
-                  title={`${username}'s resume`}
-                />
-              </div>
-
-              {/* Mobile Download Button */}
-              <div className="md:hidden fixed bottom-md left-gutter right-gutter z-50">
-                <button
-                  onClick={handleDownload}
-                  className="w-full bg-primary-container text-on-primary-container font-label-sm text-label-sm py-md shadow-2xl rounded-lg"
-                >
-                  DOWNLOAD MY PDF
-                </button>
-              </div>
-            </section>
+              <iframe
+                src={profile.resumeUrl}
+                className="or-public-pdf"
+                title={`${username}'s resume`}
+              />
+            </div>
           ) : (
-            <section className="mt-xl">
-              <div className="border border-outline-variant rounded-xl p-xl text-center">
-                <span className="material-symbols-outlined text-on-surface-variant text-[48px] block mb-md">description</span>
-                <p className="text-on-surface-variant font-body-md">No resume uploaded yet.</p>
-              </div>
-            </section>
+            <div className="or-public-empty-resume">
+              <div className="or-public-empty-icon">▤</div>
+              <h3>No resume to preview</h3>
+              <p>This profile is live, but a resume hasn’t been added yet.</p>
+            </div>
           )}
+        </section>
 
-          {/* Footer */}
-          <footer className="mt-xl py-xl border-t border-outline-variant flex flex-col md:flex-row justify-between items-center gap-md">
-            <div className="flex flex-col gap-xs items-center md:items-start">
-              <span className="font-display-lg text-headline-md text-on-surface">ONLYRESUME</span>
-              <p className="font-label-sm text-label-sm text-on-surface-variant">© 2024 ONLYRESUME.</p>
-            </div>
-            <div className="flex gap-lg">
-              <Link className="font-label-sm text-label-sm text-on-surface-variant hover:text-primary transition-colors uppercase" to="/">Home</Link>
-              <Link className="font-label-sm text-label-sm text-on-surface-variant hover:text-primary transition-colors uppercase" to="/search">Directory</Link>
-            </div>
-          </footer>
-        </div>
+        <footer className="or-public-footer">
+          <Link to="/" className="or-public-brand or-public-footer-brand">
+            <span className="or-public-brand-mark">O</span>
+            <span>ONLY<span>RESUME</span></span>
+          </Link>
+          <p>One profile. One link. Your next opportunity.</p>
+          <div className="or-public-footer-links">
+            <Link to="/">Home</Link>
+            <Link to="/search">Directory</Link>
+            {!currentUser && <Link to="/signup">Get started</Link>}
+          </div>
+          <span className="or-public-copyright">© 2026 ONLYRESUME</span>
+        </footer>
       </main>
 
-      {/* Visual Atmosphere */}
-      <div className="fixed top-0 left-0 w-full h-full pointer-events-none -z-10 overflow-hidden">
-        <div className="absolute top-[-10%] right-[-10%] w-[600px] h-[600px] bg-primary opacity-5 rounded-full blur-[120px]"></div>
-        <div className="absolute bottom-[-10%] left-[-5%] w-[400px] h-[400px] bg-primary opacity-[0.03] rounded-full blur-[100px]"></div>
-      </div>
+      {profile?.resumeUrl && (
+        <div className="or-public-mobile-download">
+          <button onClick={handleDownload} className="or-public-button or-public-button-primary or-public-download">
+            <span className="or-public-download-icon" aria-hidden="true">↓</span>
+            Download resume
+            <span className="or-public-button-arrow" aria-hidden="true">↗</span>
+          </button>
+        </div>
+      )}
     </div>
   );
 };

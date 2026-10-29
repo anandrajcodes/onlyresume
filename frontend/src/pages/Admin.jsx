@@ -2,14 +2,10 @@ import "./Admin.css";
 import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import api from "../services/api";
-import {
-  getAdminToken,
-  clearAdminToken,
-} from "../services/adminSession";
+import { getAdminToken, clearAdminToken } from "../services/adminSession";
 
 const Admin = () => {
   const navigate = useNavigate();
-
   const [users, setUsers] = useState([]);
   const [totalUsers, setTotalUsers] = useState(0);
   const [page, setPage] = useState(1);
@@ -70,10 +66,8 @@ const Admin = () => {
 
   const formatDate = (date) => {
     if (!date) return "—";
-
     const parsed = new Date(date);
     if (Number.isNaN(parsed.getTime())) return "—";
-
     return parsed.toLocaleDateString(undefined, {
       day: "numeric",
       month: "short",
@@ -86,118 +80,112 @@ const Admin = () => {
       <header className="admin-header">
         <div className="admin-header-inner">
           <Link to="/" className="admin-brand">
-            ONLYRESUME <span>ADMIN</span>
+            <span className="admin-brand-mark">O</span>
+            <span className="admin-brand-name">ONLY<span>RESUME</span></span>
+            <span className="admin-brand-tag">ADMIN</span>
           </Link>
 
-          <button
-            type="button"
-            onClick={logout}
-            className="admin-button"
-          >
-            Admin Logout
-          </button>
+          <div className="admin-header-actions">
+            <span className="admin-secure-label"><span className="admin-live-dot" /> Secure workspace</span>
+            <button type="button" onClick={logout} className="admin-button admin-logout">
+              <span aria-hidden="true">↗</span> Admin logout
+            </button>
+          </div>
         </div>
       </header>
 
       <main className="admin-container">
+        <div className="admin-breadcrumb"><Link to="/">Home</Link><span>/</span><span>Admin</span></div>
+
         <div className="admin-heading">
           <div>
-            <p className="admin-eyebrow">Private administration</p>
-            <h1 className="admin-title">User Directory</h1>
-            <p className="admin-subtitle">
-              Browse and manage registered OnlyResume profiles.
-            </p>
+            <p className="admin-eyebrow"><span className="admin-live-dot" /> PRIVATE ADMINISTRATION</p>
+            <h1 className="admin-title">User directory<span>.</span></h1>
+            <p className="admin-subtitle">Monitor registrations and open public profiles from one place.</p>
           </div>
 
-          <button
-            type="button"
-            onClick={fetchUsers}
-            disabled={loading}
-            className="admin-button admin-refresh"
-          >
-            <span className="material-symbols-outlined">refresh</span>
-            Refresh
+          <button type="button" onClick={fetchUsers} disabled={loading} className="admin-button admin-refresh">
+            <span className={loading ? "admin-refresh-icon admin-is-spinning" : "admin-refresh-icon"} aria-hidden="true">↻</span>
+            {loading ? "Refreshing…" : "Refresh data"}
           </button>
         </div>
 
         <div className="admin-stats">
-          <div className="admin-stat">
+          <div className="admin-stat admin-stat-featured">
+            <div className="admin-stat-top"><span className="admin-stat-icon">◎</span><span className="admin-stat-chip">ALL TIME</span></div>
             <p className="admin-stat-label">Total registered users</p>
-            <p className="admin-stat-value">{totalUsers}</p>
+            <p className="admin-stat-value">{totalUsers.toLocaleString()}</p>
+            <p className="admin-stat-foot">Across all profile pages</p>
           </div>
 
           <div className="admin-stat">
+            <div className="admin-stat-top"><span className="admin-stat-icon">▤</span><span className="admin-stat-chip">PAGINATION</span></div>
             <p className="admin-stat-label">Current page</p>
-            <p className="admin-stat-value">
-              {page}
-              <span> / {totalPages}</span>
-            </p>
+            <p className="admin-stat-value">{page}<span className="admin-stat-total"> / {totalPages}</span></p>
+            <p className="admin-stat-foot">Browse the directory in pages</p>
           </div>
 
           <div className="admin-stat">
+            <div className="admin-stat-top"><span className="admin-stat-icon">◉</span><span className="admin-stat-chip">ON SCREEN</span></div>
             <p className="admin-stat-label">Users on this page</p>
             <p className="admin-stat-value">{users.length}</p>
+            <p className="admin-stat-foot">Profiles in this result set</p>
           </div>
         </div>
 
         <section className="admin-search-section">
-          <label htmlFor="admin-search" className="admin-label">
-            Search users
-          </label>
-
+          <div className="admin-search-copy">
+            <label htmlFor="admin-search" className="admin-label">Find a profile</label>
+            <p>Search registered users by name or username.</p>
+          </div>
           <div className="admin-search-wrap">
-            <span className="material-symbols-outlined">search</span>
+            <span className="admin-search-icon" aria-hidden="true">⌕</span>
             <input
               id="admin-search"
               type="search"
               value={search}
-              onChange={(e) => {
-                setSearch(e.target.value);
-                setPage(1);
-              }}
-              placeholder="Search by name or username..."
+              onChange={(e) => { setSearch(e.target.value); setPage(1); }}
+              placeholder="Search name or username..."
               className="admin-search"
             />
+            {search && <button type="button" className="admin-search-clear" onClick={() => setSearch("")} aria-label="Clear search">×</button>}
+            <span className="admin-search-shortcut">⌕</span>
           </div>
         </section>
 
         {error && (
           <div role="alert" className="admin-error">
+            <span className="admin-error-icon">!</span>
             <p>{error}</p>
-            <button type="button" onClick={fetchUsers}>
-              Try again
-            </button>
+            <button type="button" onClick={fetchUsers}>Try again <span aria-hidden="true">↗</span></button>
           </div>
         )}
 
         <section className="admin-directory">
           <div className="admin-directory-header">
-            <h2>Registered profiles</h2>
-            <p>Newest registrations first</p>
+            <div>
+              <p className="admin-eyebrow">DATABASE OVERVIEW</p>
+              <h2>Registered profiles</h2>
+            </div>
+            <div className="admin-directory-meta"><span className="admin-live-dot" /> Newest registrations first</div>
           </div>
 
           {loading ? (
             <div className="admin-empty">
-              <span className="material-symbols-outlined admin-spinner">
-                progress_activity
-              </span>
-              <p>Loading users...</p>
+              <span className="admin-spinner" />
+              <h3>Loading users</h3>
+              <p>Fetching the latest directory data…</p>
             </div>
           ) : users.length === 0 ? (
             <div className="admin-empty">
-              <span className="material-symbols-outlined">
-                person_search
-              </span>
+              <span className="admin-empty-icon">⌕</span>
               <h3>No users found</h3>
-              <p>Try a different search.</p>
+              <p>Try a different search term, or clear the search field.</p>
             </div>
           ) : (
-            <div>
+            <div className="admin-user-list">
               {users.map((user) => (
-                <article
-                  key={user._id || user.username}
-                  className="admin-user-row"
-                >
+                <article key={user._id || user.username} className="admin-user-row">
                   <div className="admin-user-info">
                     {user.profilePicture ? (
                       <img
@@ -209,20 +197,14 @@ const Admin = () => {
                       />
                     ) : (
                       <div className="admin-avatar admin-avatar-placeholder">
-                        <span className="material-symbols-outlined">
-                          person
-                        </span>
+                        {(user.name || user.username || "?").charAt(0).toUpperCase()}
                       </div>
                     )}
 
                     <div className="admin-user-text">
-                      <h3 className="admin-user-name">
-                        {user.name || "Name not provided"}
-                      </h3>
+                      <h3 className="admin-user-name">{user.name || "Name not provided"}</h3>
                       <p className="admin-user-meta">@{user.username}</p>
-                      <p className="admin-user-meta">
-                        Joined {formatDate(user.createdAt)}
-                      </p>
+                      <p className="admin-user-joined"><span aria-hidden="true">↳</span> Joined {formatDate(user.createdAt)}</p>
                     </div>
                   </div>
 
@@ -232,10 +214,7 @@ const Admin = () => {
                     rel="noopener noreferrer"
                     className="admin-profile-link"
                   >
-                    View Public Profile
-                    <span className="material-symbols-outlined">
-                      open_in_new
-                    </span>
+                    View public profile <span aria-hidden="true">↗</span>
                   </a>
                 </article>
               ))}
@@ -244,33 +223,22 @@ const Admin = () => {
         </section>
 
         <div className="admin-pagination">
-          <p>
-            Showing {users.length} of {totalUsers} users · Page {page} of{" "}
-            {totalPages}
-          </p>
-
+          <p>Showing <strong>{users.length}</strong> of <strong>{totalUsers}</strong> users <span>·</span> Page <strong>{page}</strong> of <strong>{totalPages}</strong></p>
           <div className="admin-pagination-actions">
-            <button
-              type="button"
-              disabled={page <= 1 || loading}
-              onClick={() => setPage((current) => Math.max(1, current - 1))}
-              className="admin-button"
-            >
-              Previous
+            <button type="button" disabled={page <= 1 || loading} onClick={() => setPage((current) => Math.max(1, current - 1))} className="admin-button">
+              <span aria-hidden="true">←</span> Previous
             </button>
-
-            <button
-              type="button"
-              disabled={page >= totalPages || loading}
-              onClick={() =>
-                setPage((current) => Math.min(totalPages, current + 1))
-              }
-              className="admin-button"
-            >
-              Next
+            <button type="button" disabled={page >= totalPages || loading} onClick={() => setPage((current) => Math.min(totalPages, current + 1))} className="admin-button admin-next">
+              Next <span aria-hidden="true">→</span>
             </button>
           </div>
         </div>
+
+        <footer className="admin-footer">
+          <Link to="/" className="admin-footer-brand">ONLY<span>RESUME</span></Link>
+          <p>Private administration · Handle profile data responsibly.</p>
+          <span>© 2026 ONLYRESUME</span>
+        </footer>
       </main>
     </div>
   );

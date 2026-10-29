@@ -1,34 +1,90 @@
-import { useState, useContext, useEffect } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { AuthContext } from '../context/AuthContext';
-import api from '../services/api';
+import { useState, useContext, useEffect } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { AuthContext } from "../context/AuthContext";
+import api from "../services/api";
+import "./EditProfile.css";
 
 const EditProfile = () => {
   const { user, logout } = useContext(AuthContext);
   const navigate = useNavigate();
 
-  const [name, setName] = useState('');
-  const [bio, setBio] = useState('');
-  const [skillsInput, setSkillsInput] = useState('');
+  const [name, setName] = useState("");
+  const [bio, setBio] = useState("");
+  const [skillsInput, setSkillsInput] = useState("");
   const [saving, setSaving] = useState(false);
-  const [error, setError] = useState('');
-  const [success, setSuccess] = useState('');
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
   const [uploadingImage, setUploadingImage] = useState(false);
-  useEffect(() => {
-    if (user) {
-      setName(user.name || '');
-      setBio(user.bio || '');
-      setSkillsInput(user.skills?.join(', ') || '');
-    }
-  }, [user]);
+
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [deletePassword, setDeletePassword] = useState("");
   const [deletingAccount, setDeletingAccount] = useState(false);
   const [deleteError, setDeleteError] = useState("");
+
+  useEffect(() => {
+    if (user) {
+      setName(user.name || "");
+      setBio(user.bio || "");
+      setSkillsInput(user.skills?.join(", ") || "");
+    }
+  }, [user]);
+
   const handleLogout = () => {
     logout();
-    navigate('/login');
+    navigate("/login");
   };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setSaving(true);
+    setError("");
+    setSuccess("");
+
+    try {
+      const skills = skillsInput
+        .split(",")
+        .map((skill) => skill.trim())
+        .filter(Boolean);
+
+      await api.put("/user/profile", { name, bio, skills });
+      setSuccess("Profile updated successfully!");
+    } catch (err) {
+      setError(err.response?.data?.message || "Failed to update profile.");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleImageUpload = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    if (!file.type.startsWith("image/")) {
+      setError("Please select an image file.");
+      e.target.value = "";
+      return;
+    }
+
+    setError("");
+    setSuccess("");
+
+    try {
+      setUploadingImage(true);
+      const formData = new FormData();
+      formData.append("image", file);
+      await api.post("/user/upload-profile-picture", formData);
+      window.location.reload();
+    } catch (uploadErr) {
+      console.error(uploadErr);
+      setError(
+        uploadErr.response?.data?.message || "Failed to upload image."
+      );
+    } finally {
+      setUploadingImage(false);
+      e.target.value = "";
+    }
+  };
+
   const handleDeleteAccount = async () => {
     if (!deletePassword) {
       setDeleteError("Please enter your password.");
@@ -40,390 +96,226 @@ const EditProfile = () => {
       setDeleteError("");
 
       await api.delete("/user/account", {
-        data: {
-          password: deletePassword,
-        },
+        data: { password: deletePassword },
       });
 
       setShowDeleteModal(false);
       setDeletePassword("");
-
-      // Logout existing user
       logout();
-
-      // Redirect to login
       navigate("/login");
-
-    } catch (error) {
-      setDeleteError(
-        error.response?.data?.message ||
-        "Failed to delete account."
-      );
+    } catch (err) {
+      setDeleteError(err.response?.data?.message || "Failed to delete account.");
     } finally {
       setDeletingAccount(false);
     }
   };
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    setSaving(true);
-    setError('');
-    setSuccess('');
-    try {
-      const skills = skillsInput.split(',').map((s) => s.trim()).filter(Boolean);
-      await api.put('/user/profile', { name, bio, skills });
-      setSuccess('Profile updated successfully!');
-    } catch (err) {
-      setError(err.response?.data?.message || 'Failed to update profile.');
-    } finally {
-      setSaving(false);
-    }
-  };
-  const handleImageUpload = async (e) => {
-    const file = e.target.files[0];
 
-    if (!file) return;
-
-    try {
-      setUploadingImage(true);
-
-      const formData = new FormData();
-      formData.append("image", file);
-
-      await api.post(
-        "/user/upload-profile-picture",
-        formData
-      );
-
-      window.location.reload();
-    } catch (error) {
-      console.error(error);
-      alert("Failed to upload image");
-    } finally {
-      setUploadingImage(false);
-    }
-  };
+  const avatarLetter = user?.username?.charAt(0)?.toUpperCase() || "U";
 
   return (
-    <div className="min-h-screen bg-background text-on-background font-body-md">
-      {/* SideNavBar */}
-      <aside className="hidden md:flex flex-col h-screen w-64 fixed left-0 top-0 bg-surface-container border-r border-outline-variant z-40 py-md">
-        <div className="px-gutter mb-xl">
-          <Link to="/" className="font-display-lg text-headline-md text-primary tracking-tight">ONLYRESUME</Link>
-        </div>
-        <div className="px-gutter mb-md">
-          <div className="flex items-center gap-sm mb-xs">
-            <div className="w-10 h-10 rounded-full bg-surface-container-highest flex items-center justify-center border border-outline-variant text-primary font-bold">
-              {user?.username?.charAt(0).toUpperCase()}
-            </div>
-            <div>
-              <p className="font-body-md font-bold text-on-surface capitalize">{user?.username}</p>
-              <p className="font-label-sm text-primary uppercase text-[10px]">Member</p>
-            </div>
+    <div className="or-edit-page">
+      <aside className="or-edit-sidebar">
+        <Link to="/" className="or-edit-brand">
+          ONLY<span>RESUME</span>
+        </Link>
+
+        <div className="or-edit-sidebar-user">
+          <div className="or-edit-mini-avatar">
+            {user?.profilePicture ? (
+              <img src={user.profilePicture} alt="" />
+            ) : (
+              avatarLetter
+            )}
+          </div>
+          <div className="or-edit-sidebar-user-copy">
+            <strong>{user?.name || user?.username || "Member"}</strong>
+            <span>@{user?.username}</span>
           </div>
         </div>
-        <nav className="flex-grow">
-          <ul className="space-y-base">
-            <li>
-              <Link className="text-on-surface-variant px-gutter py-3 flex items-center gap-3 hover:bg-surface-container-high hover:text-on-surface transition-all" to="/dashboard">
-                <span className="material-symbols-outlined">dashboard</span> Dashboard
-              </Link>
-            </li>
-            <li>
-              <Link className="text-on-surface-variant px-gutter py-3 flex items-center gap-3 hover:bg-surface-container-high hover:text-on-surface transition-all" to="/upload-resume">
-                <span className="material-symbols-outlined">description</span> My Resume
-              </Link>
-            </li>
-            <li>
-              <span className="bg-surface-container-highest text-primary border-r-4 border-primary px-gutter py-3 flex items-center gap-3">
-                <span className="material-symbols-outlined">settings</span> Profile Settings
-              </span>
-            </li>
-            <li>
-              <Link className="text-on-surface-variant px-gutter py-3 flex items-center gap-3 hover:bg-surface-container-high hover:text-on-surface transition-all" to={`/${user?.username}`}>
-                <span className="material-symbols-outlined">visibility</span> Public View
-              </Link>
-            </li>
-            <li>
-              <Link className="text-on-surface-variant px-gutter py-3 flex items-center gap-3 hover:bg-surface-container-high hover:text-on-surface transition-all" to="/search">
-                <span className="material-symbols-outlined">search</span> Search
-              </Link>
-            </li>
-          </ul>
+
+        <p className="or-edit-nav-label">WORKSPACE</p>
+        <nav className="or-edit-nav">
+          <Link to="/dashboard"><span className="material-symbols-outlined">dashboard</span>Dashboard</Link>
+          <Link to="/upload-resume"><span className="material-symbols-outlined">description</span>My Resume</Link>
+          <span className="is-active"><span className="material-symbols-outlined">manage_accounts</span>Edit Profile</span>
+          <Link to={`/${user?.username || ""}`}><span className="material-symbols-outlined">open_in_new</span>Public Profile</Link>
+          <Link to="/search"><span className="material-symbols-outlined">search</span>Discover People</Link>
         </nav>
-        <div className="px-gutter mt-auto pt-md border-t border-outline-variant/30">
-          <button
-            onClick={handleLogout}
-            className="w-full text-on-surface-variant px-gutter py-3 flex items-center gap-3 hover:text-on-surface transition-all"
-          >
-            <span className="material-symbols-outlined">logout</span> Logout
+
+        <div className="or-edit-sidebar-bottom">
+          <div className="or-edit-sidebar-note">
+            <span className="material-symbols-outlined">tips_and_updates</span>
+            <p>Keep your profile updated so people can get to know your work.</p>
+          </div>
+          <button type="button" className="or-edit-logout" onClick={handleLogout}>
+            <span className="material-symbols-outlined">logout</span>Log out
           </button>
         </div>
       </aside>
 
-      {/* Main Content Canvas */}
-      <main className="md:ml-64 min-h-screen">
-        {/* Mobile Header */}
-        <header className="md:hidden bg-surface h-16 px-gutter flex justify-between items-center border-b border-outline-variant fixed top-0 w-full z-50">
-          <Link to="/" className="font-display-lg text-headline-md text-primary tracking-tight">ONLYRESUME</Link>
-          <Link to="/dashboard" className="text-on-surface">
-            <span className="material-symbols-outlined">dashboard</span>
+      <main className="or-edit-main">
+        <header className="or-edit-topbar">
+          <div className="or-edit-breadcrumb">
+            <span>Workspace</span>
+            <span className="material-symbols-outlined">chevron_right</span>
+            <strong>Profile settings</strong>
+          </div>
+          <Link to={`/${user?.username || ""}`} className="or-edit-view-profile">
+            <span className="material-symbols-outlined">visibility</span>
+            View public profile
           </Link>
         </header>
 
-        <div className="max-w-[800px] mx-auto pt-xl pb-xl px-gutter md:pt-[100px] mt-16 md:mt-0">
-          {/* Header Section */}
-          <section className="mb-xl">
-            <span className="font-label-sm text-primary uppercase mb-base inline-block">Account Management</span>
-            <h2 className="font-display-lg text-headline-lg mb-sm">Edit Profile</h2>
-          </section>
-
-          {error && (
-            <div className="mb-md p-md bg-error/10 border border-error/30 rounded-lg">
-              <p className="text-error font-body-md">{error}</p>
+        <div className="or-edit-content">
+          <header className="or-edit-page-heading">
+            <div>
+              <p className="or-edit-eyebrow">YOUR ACCOUNT</p>
+              <h1>Edit your profile</h1>
+              <p className="or-edit-subtitle">Make your profile feel like you. Update your details and show people what you do.</p>
             </div>
-          )}
-          {success && (
-            <div className="mb-md p-md bg-primary/10 border border-primary/30 rounded-lg">
-              <p className="text-primary font-body-md">{success}</p>
+            <div className="or-edit-heading-mark" aria-hidden="true">
+              <span className="material-symbols-outlined">person_edit</span>
             </div>
-          )}
+          </header>
 
-          {/* Profile Form */}
-          <form className="space-y-lg" onSubmit={handleSubmit}>
-            <div className="flex flex-col items-center mb-8">
-              <div className="w-32 h-32 rounded-full overflow-hidden border border-outline-variant mb-4">
-                {user?.profilePicture ? (
-                  <img
-                    src={user.profilePicture}
-                    alt="Profile"
-                    className="w-full h-full object-cover"
-                  />
-                ) : (
-                  <div className="w-full h-full bg-surface-container flex items-center justify-center text-3xl font-bold text-primary">
-                    {user?.username?.charAt(0)?.toUpperCase()}
+          {error && <div className="or-edit-alert is-error" role="alert"><span className="material-symbols-outlined">error</span>{error}</div>}
+          {success && <div className="or-edit-alert is-success" role="status"><span className="material-symbols-outlined">check_circle</span>{success}</div>}
+
+          <form onSubmit={handleSubmit} className="or-edit-form">
+            <section className="or-edit-card or-edit-photo-card">
+              <div className="or-edit-section-heading">
+                <div>
+                  <h2>Profile photo</h2>
+                  <p>This is how people will recognize you across OnlyResume.</p>
+                </div>
+                <span className="or-edit-section-icon material-symbols-outlined">account_circle</span>
+              </div>
+
+              <div className="or-edit-photo-row">
+                <div className="or-edit-large-avatar">
+                  {user?.profilePicture ? (
+                    <img src={user.profilePicture} alt="Your profile" />
+                  ) : (
+                    <span>{avatarLetter}</span>
+                  )}
+                  <span className="or-edit-avatar-status" title="Profile avatar" />
+                </div>
+                <div className="or-edit-photo-copy">
+                  <strong>{user?.name || user?.username || "Your profile"}</strong>
+                  <span className="or-edit-muted">@{user?.username}</span>
+                  <p>Use a clear image so your profile is easy to recognize.</p>
+                  <label className={`or-edit-button or-edit-button-secondary ${uploadingImage ? "is-disabled" : ""}`} htmlFor="or-profile-picture">
+                    <span className="material-symbols-outlined">upload</span>
+                    {uploadingImage ? "Uploading picture..." : "Change photo"}
+                  </label>
+                  <input id="or-profile-picture" type="file" accept="image/*" onChange={handleImageUpload} disabled={uploadingImage} hidden />
+                </div>
+              </div>
+            </section>
+
+            <section className="or-edit-card">
+              <div className="or-edit-section-heading">
+                <div>
+                  <h2>Personal details</h2>
+                  <p>Share the basics people need to know about you.</p>
+                </div>
+                <span className="or-edit-section-icon material-symbols-outlined">badge</span>
+              </div>
+
+              <div className="or-edit-fields-grid">
+                <div className="or-edit-field">
+                  <label htmlFor="or-full-name">Full name</label>
+                  <input id="or-full-name" type="text" placeholder="e.g. Jane Doe" value={name} onChange={(e) => setName(e.target.value)} />
+                </div>
+                <div className="or-edit-field">
+                  <label htmlFor="or-username">Username <span>FIXED</span></label>
+                  <div className="or-edit-input-prefix">
+                    <span>@</span>
+                    <input id="or-username" type="text" value={user?.username || ""} disabled />
+                  </div>
+                  <small>Your username cannot be changed.</small>
+                </div>
+              </div>
+
+              <div className="or-edit-field or-edit-bio-field">
+                <div className="or-edit-label-row">
+                  <label htmlFor="or-bio">About you</label>
+                  <span>{bio.length}/500</span>
+                </div>
+                <textarea id="or-bio" placeholder="Write a short professional summary. What do you do, what are you interested in, and what are you building?" rows={5} maxLength={500} value={bio} onChange={(e) => setBio(e.target.value)} />
+                <small>A few genuine sentences can make your profile more memorable.</small>
+              </div>
+
+              <div className="or-edit-field">
+                <label htmlFor="or-skills">Skills and expertise</label>
+                <input id="or-skills" type="text" placeholder="React, Node.js, UI Design" value={skillsInput} onChange={(e) => setSkillsInput(e.target.value)} />
+                <small>Separate each skill with a comma.</small>
+                {skillsInput.trim() && (
+                  <div className="or-edit-skill-preview">
+                    {skillsInput.split(",").map((skill) => skill.trim()).filter(Boolean).map((skill, index) => (
+                      <span key={`${skill}-${index}`}>{skill}</span>
+                    ))}
                   </div>
                 )}
               </div>
+            </section>
 
-             <div className="flex flex-col items-center mt-4">
-  <label
-    htmlFor="profile-picture"
-    className="cursor-pointer px-5 py-2.5 bg-primary text-on-primary rounded-lg font-medium hover:opacity-90 transition-all flex items-center gap-2"
-  >
-    <span className="material-symbols-outlined text-[20px]">
-      upload
-    </span>
-    Upload Picture
-  </label>
-
-  <input
-    id="profile-picture"
-    type="file"
-    accept="image/*"
-    onChange={handleImageUpload}
-    className="hidden"
-  />
-</div>
-
-              {uploadingImage && (
-                <p className="mt-2 text-primary">
-                  Uploading...
-                </p>
-              )}
-            </div>
-            {/* Identity Grid */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-md">
-              <div className="flex flex-col gap-base">
-                <label className="font-label-sm text-on-surface-variant uppercase transition-colors" htmlFor="full_name">Full Name</label>
-                <input
-                  className="bg-surface-container border border-outline-variant px-md py-sm rounded text-on-surface focus:outline-none focus:border-primary transition-all font-body-md"
-                  id="full_name"
-                  placeholder="e.g. Jane Doe"
-                  type="text"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                />
-              </div>
-              <div className="flex flex-col gap-base">
-                <label className="font-label-sm text-on-surface-variant uppercase transition-colors" htmlFor="username_display">Username</label>
-                <input
-                  className="bg-surface-container border border-outline-variant px-md py-sm rounded text-on-surface-variant font-body-md cursor-not-allowed opacity-60"
-                  id="username_display"
-                  type="text"
-                  value={user?.username || ''}
-                  disabled
-                />
-                <p className="font-label-sm text-label-sm text-on-surface-variant text-xs">Username cannot be changed.</p>
-              </div>
-            </div>
-
-            {/* Bio Section */}
-            <div className="flex flex-col gap-base">
-              <label className="font-label-sm text-on-surface-variant uppercase transition-colors" htmlFor="bio">Bio</label>
-              <textarea
-                className="bg-surface-container border border-outline-variant px-md py-sm rounded text-on-surface focus:outline-none focus:border-primary transition-all font-body-md resize-none"
-                id="bio"
-                placeholder="Brief professional summary..."
-                rows={4}
-                maxLength={500}
-                value={bio}
-                onChange={(e) => setBio(e.target.value)}
-              />
-              <p className="text-[11px] text-on-surface-variant text-right">{bio.length}/500</p>
-            </div>
-
-            {/* Skills */}
-            <div className="flex flex-col gap-base">
-              <label className="font-label-sm text-on-surface-variant uppercase transition-colors" htmlFor="skills">Skills</label>
-              <input
-                className="bg-surface-container border border-outline-variant px-md py-sm rounded text-on-surface focus:outline-none focus:border-primary transition-all font-body-md"
-                id="skills"
-                placeholder="e.g. React, Node.js, UI Design (comma-separated)"
-                type="text"
-                value={skillsInput}
-                onChange={(e) => setSkillsInput(e.target.value)}
-              />
-              <p className="font-label-sm text-label-sm text-on-surface-variant text-xs">Separate skills with commas.</p>
-            </div>
-
-            {/* Action Buttons */}
-            <div className="flex flex-col sm:flex-row items-center justify-end gap-md pt-xl">
-              <Link
-                to="/dashboard"
-                className="w-full sm:w-auto px-lg py-sm font-body-md text-on-surface-variant hover:text-on-surface transition-colors text-center"
-              >
-                Cancel
-              </Link>
-              <button
-                className="w-full sm:w-auto px-xl py-sm bg-primary-container text-on-primary-container font-body-md font-bold rounded hover:opacity-90 active:scale-95 transition-all disabled:opacity-60 disabled:cursor-not-allowed"
-                type="submit"
-                disabled={saving}
-              >
-                {saving ? 'Saving...' : 'Save Changes'}
+            <div className="or-edit-form-actions">
+              <Link to="/dashboard" className="or-edit-cancel">Cancel</Link>
+              <button type="submit" className="or-edit-button or-edit-button-primary" disabled={saving}>
+                <span className="material-symbols-outlined">{saving ? "progress_activity" : "save"}</span>
+                {saving ? "Saving changes..." : "Save changes"}
               </button>
             </div>
           </form>
-          <div className="mt-12 border-t border-outline-variant pt-8">
-            <h2 className="text-xl font-semibold text-error">
-              Danger Zone
-            </h2>
 
-            <p className="mt-2 text-sm text-on-surface-variant">
-              Permanently delete your OnlyResume account and all
-              associated profile data.
-            </p>
-
-            <button
-              type="button"
-              onClick={() => {
-                setDeleteError("");
-                setDeletePassword("");
-                setShowDeleteModal(true);
-              }}
-              className="mt-5 px-5 py-3 bg-error text-on-error rounded-lg font-semibold hover:opacity-90 transition"
-            >
-              Delete Account
-            </button>
-          </div>
-        </div>
-
-
-        {/* Footer */}
-        <footer className="w-full py-xl border-t border-outline-variant bg-surface-container-lowest">
-          <div className="flex flex-col md:flex-row justify-between items-center px-gutter max-w-container-max mx-auto">
-            <p className="font-label-sm text-on-surface-variant">© 2024 ONLYRESUME. All rights reserved.</p>
-          </div>
-        </footer>
-      </main>
-      {/* Delete Account Modal */}
-      {showDeleteModal && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 px-4">
-          <div className="w-[90vw] max-w-[500px] bg-surface-container-high border border-outline-variant rounded-xl p-8 shadow-2xl">
-            <h2 className="font-display-lg text-3xl text-on-surface">
-              Hate to see you go 💔
-            </h2>
-
-            <p className="mt-3 text-sm text-on-surface-variant">
-              We're sorry to see you leave. Your account and profile
-              data will be permanently deleted.
-            </p>
-
-            <label
-              htmlFor="delete-password"
-              className="block mt-6 mb-2 font-label-sm text-on-surface-variant uppercase"
-            >
-              Enter your password
-            </label>
-
-            <input
-              id="delete-password"
-              type="password"
-              value={deletePassword}
-              onChange={(e) => setDeletePassword(e.target.value)}
-              placeholder="Enter your password"
-              autoFocus
-              className="w-full bg-surface-container border border-outline-variant px-4 py-3 rounded text-on-surface focus:outline-none focus:border-primary transition-all"
-            />
-
-            {deleteError && (
-              <p className="mt-3 text-sm text-error">
-                {deleteError}
-              </p>
-            )}
-
-            <div className="flex justify-end gap-3 mt-6">
-
-              <button
-                type="button"
-                disabled={deletingAccount}
-                onClick={() => {
-                  setShowDeleteModal(false);
-                  setDeletePassword("");
-                  setDeleteError("");
-                }}
-                className="px-5 py-2 text-on-surface-variant hover:text-on-surface transition-colors"
-              >
-                Cancel
-              </button>
-
-              <button
-                type="button"
-                disabled={deletingAccount}
-                onClick={handleDeleteAccount}
-                className="px-5 py-2 bg-error text-on-error font-bold rounded hover:opacity-90 transition-all disabled:opacity-50"
-              >
-                {deletingAccount ? "Deleting..." : "Delete Account"}
-              </button>
-
+          <section className="or-edit-danger-card">
+            <div className="or-edit-danger-symbol"><span className="material-symbols-outlined">warning</span></div>
+            <div className="or-edit-danger-copy">
+              <p className="or-edit-eyebrow">ACCOUNT CONTROL</p>
+              <h2>Danger zone</h2>
+              <p>Deleting your account is permanent. Your account and associated profile data will be removed.</p>
             </div>
-          </div>
+            <button type="button" className="or-edit-delete-button" onClick={() => { setDeleteError(""); setDeletePassword(""); setShowDeleteModal(true); }}>
+              Delete account
+            </button>
+          </section>
+
+          <footer className="or-edit-footer">© 2026 ONLYRESUME <span>Built for your next opportunity.</span></footer>
+        </div>
+      </main>
+
+      <header className="or-edit-mobile-header">
+        <Link to="/" className="or-edit-brand">ONLY<span>RESUME</span></Link>
+        <Link to="/dashboard" aria-label="Dashboard"><span className="material-symbols-outlined">dashboard</span></Link>
+      </header>
+
+      <nav className="or-edit-mobile-nav" aria-label="Mobile navigation">
+        <Link to="/dashboard"><span className="material-symbols-outlined">dashboard</span><small>Home</small></Link>
+        <Link to="/upload-resume"><span className="material-symbols-outlined">description</span><small>Resume</small></Link>
+        <Link to="/search"><span className="material-symbols-outlined">search</span><small>Search</small></Link>
+        <span className="is-active"><span className="material-symbols-outlined">person</span><small>Profile</small></span>
+      </nav>
+
+      {showDeleteModal && (
+        <div className="or-edit-modal-backdrop" role="presentation" onMouseDown={(e) => { if (e.target === e.currentTarget && !deletingAccount) setShowDeleteModal(false); }}>
+          <section className="or-edit-delete-modal" role="dialog" aria-modal="true" aria-labelledby="or-delete-title">
+            <div className="or-edit-modal-icon"><span className="material-symbols-outlined">delete_forever</span></div>
+            <p className="or-edit-eyebrow">THIS ACTION CANNOT BE UNDONE</p>
+            <h2 id="or-delete-title">Delete your account?</h2>
+            <p className="or-edit-modal-description">We're sorry to see you go. Your account and profile data will be permanently deleted.</p>
+            <label htmlFor="or-delete-password">Confirm with your password</label>
+            <input id="or-delete-password" type="password" value={deletePassword} onChange={(e) => setDeletePassword(e.target.value)} placeholder="Enter your password" autoFocus />
+            {deleteError && <p className="or-edit-delete-error" role="alert">{deleteError}</p>}
+            <div className="or-edit-modal-actions">
+              <button type="button" className="or-edit-cancel" disabled={deletingAccount} onClick={() => { setShowDeleteModal(false); setDeletePassword(""); setDeleteError(""); }}>Keep account</button>
+              <button type="button" className="or-edit-delete-button" disabled={deletingAccount} onClick={handleDeleteAccount}>{deletingAccount ? "Deleting..." : "Delete permanently"}</button>
+            </div>
+          </section>
         </div>
       )}
-
-      {/* Mobile Bottom Nav */}
-      <nav className="md:hidden fixed bottom-0 left-0 w-full bg-surface border-t border-outline-variant flex justify-around items-center py-sm z-50">
-        <Link className="flex flex-col items-center gap-1 text-on-surface-variant" to="/dashboard">
-          <span className="material-symbols-outlined">dashboard</span>
-          <span className="font-label-sm">Home</span>
-        </Link>
-        <Link className="flex flex-col items-center gap-1 text-on-surface-variant" to="/upload-resume">
-          <span className="material-symbols-outlined">description</span>
-          <span className="font-label-sm">Resume</span>
-        </Link>
-        <Link className="flex flex-col items-center gap-1 text-on-surface-variant" to="/search">
-          <span className="material-symbols-outlined">search</span>
-          <span className="font-label-sm">Search</span>
-        </Link>
-        <span className="flex flex-col items-center gap-1 text-primary">
-          <span className="material-symbols-outlined" style={{ fontVariationSettings: "'FILL' 1" }}>settings</span>
-          <span className="font-label-sm">Profile</span>
-        </span>
-      </nav>
     </div>
-
   );
-
-
 };
 
 export default EditProfile;

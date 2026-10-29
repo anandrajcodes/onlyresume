@@ -1,6 +1,7 @@
-import { useContext, useState, useEffect } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { AuthContext } from '../context/AuthContext';
+import { useContext, useState, useEffect } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { AuthContext } from "../context/AuthContext";
+import "./Dashboard.css";
 
 const Dashboard = () => {
   const { user, loading, logout } = useContext(AuthContext);
@@ -9,8 +10,9 @@ const Dashboard = () => {
   const [showResumePopup, setShowResumePopup] = useState(false);
 
   useEffect(() => {
-    const popupClosed =
-      localStorage.getItem("onlyresume_resume_popup_closed");
+    const popupClosed = localStorage.getItem(
+      "onlyresume_resume_popup_closed"
+    );
 
     if (!popupClosed && !user?.resumeUrl) {
       setShowResumePopup(true);
@@ -19,328 +21,585 @@ const Dashboard = () => {
 
   const handleLogout = () => {
     logout();
-    navigate('/login');
+    navigate("/login");
+  };
+
+  const closeResumePopup = () => {
+    setShowResumePopup(false);
+    localStorage.setItem("onlyresume_resume_popup_closed", "true");
   };
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
-        <p className="text-on-surface-variant font-body-md">Loading...</p>
+      <div className="dashboard-loading">
+        <span className="dashboard-loader" />
+        <p>Loading your dashboard...</p>
       </div>
     );
   }
 
-  // Calculate profile completion
   const completionFields = [
     !!user?.name,
     !!user?.bio,
-    user?.skills?.length > 0,
+    !!user?.skills?.length,
     !!user?.resumeUrl,
   ];
-  const completionPct = Math.round((completionFields.filter(Boolean).length / completionFields.length) * 100);
+
+  const completionPct = Math.round(
+    (completionFields.filter(Boolean).length / completionFields.length) * 100
+  );
+
+  const displayName = user?.name?.trim() || user?.username || "User";
+  const initial = (displayName.charAt(0) || "U").toUpperCase();
+
+  const navItems = [
+    { label: "Dashboard", icon: "grid_view", to: "/dashboard", active: true },
+    { label: "My Resume", icon: "description", to: "/upload-resume" },
+    { label: "Profile Settings", icon: "settings", to: "/edit-profile" },
+    { label: "Public View", icon: "open_in_new", to: `/${user?.username}` },
+    { label: "Search", icon: "search", to: "/search" },
+  ];
 
   return (
-    <div className="min-h-screen bg-background text-on-background font-body-md flex">
-      {/* SideNavBar */}
-      <aside className="h-screen w-64 fixed left-0 top-0 bg-surface-container dark:bg-surface-container border-r border-outline-variant flex-col py-md z-40 hidden md:flex">
-        <div className="px-gutter mb-xl">
-          <Link to="/" className="font-display-lg text-headline-md text-primary">ONLYRESUME</Link>
-        </div>
+    <div className="or-dashboard">
+      {/* Desktop sidebar */}
+      <aside className="or-sidebar">
+        <Link to="/" className="or-brand">
+          <span className="or-brand-mark">O</span>
+          <span>ONLYRESUME</span>
+        </Link>
 
-        <div className="px-gutter mb-lg">
-          <div className="flex items-center gap-3 mb-base">
-            <div className="w-10 h-10 rounded-full overflow-hidden border border-outline">
-              {user?.profilePicture ? (
-                <img
-                  src={user.profilePicture}
-                  alt="Profile"
-                  className="w-full h-full object-cover"
-                />
-              ) : (
-                <div className="w-full h-full bg-surface-container-highest flex items-center justify-center text-primary font-bold">
-                  {user?.username?.charAt(0).toUpperCase()}
-                </div>
-              )}
-            </div>
-            <div>
-              <p className="font-body-md font-bold text-on-surface capitalize">
-                {user?.name?.trim() || user?.username || 'User'}
-              </p>              <p className="font-label-sm text-primary uppercase">Member</p>
-            </div>
+        <div className="or-sidebar-label">YOUR WORKSPACE</div>
+
+        <div className="or-sidebar-user">
+          <div className="or-avatar or-avatar-small">
+            {user?.profilePicture ? (
+              <img src={user.profilePicture} alt="Your profile" />
+            ) : (
+              <span>{initial}</span>
+            )}
           </div>
+
+          <div className="or-sidebar-user-details">
+            <span className="or-user-name">{displayName}</span>
+            <span className="or-user-caption">Member account</span>
+          </div>
+
+          <span className="or-status-dot" title="Account" />
         </div>
 
-        <nav className="flex-grow">
-          <span className="bg-surface-container-highest text-primary border-r-4 border-primary px-4 py-3 flex items-center gap-3 transition-all ease-in-out duration-150">
-            <span className="material-symbols-outlined">dashboard</span>
-            <span className="font-body-md">Dashboard</span>
-          </span>
-          <Link className="text-on-surface-variant px-4 py-3 flex items-center gap-3 hover:bg-surface-container-high hover:text-on-surface transition-all ease-in-out duration-150" to="/upload-resume">
-            <span className="material-symbols-outlined">description</span>
-            <span className="font-body-md">My Resume</span>
-          </Link>
-          <Link className="text-on-surface-variant px-4 py-3 flex items-center gap-3 hover:bg-surface-container-high hover:text-on-surface transition-all ease-in-out duration-150" to="/edit-profile">
-            <span className="material-symbols-outlined">settings</span>
-            <span className="font-body-md">Profile Settings</span>
-          </Link>
-          <Link className="text-on-surface-variant px-4 py-3 flex items-center gap-3 hover:bg-surface-container-high hover:text-on-surface transition-all ease-in-out duration-150" to={`/${user?.username}`}>
-            <span className="material-symbols-outlined">visibility</span>
-            <span className="font-body-md">Public View</span>
-          </Link>
-          <Link className="text-on-surface-variant px-4 py-3 flex items-center gap-3 hover:bg-surface-container-high hover:text-on-surface transition-all ease-in-out duration-150" to="/search">
-            <span className="material-symbols-outlined">search</span>
-            <span className="font-body-md">Search</span>
-          </Link>
+        <nav className="or-side-nav" aria-label="Main navigation">
+          {navItems.map((item) => (
+            <Link
+              key={item.label}
+              to={item.to}
+              className={`or-nav-link ${item.active ? "is-active" : ""}`}
+              aria-current={item.active ? "page" : undefined}
+            >
+              <span className="material-symbols-outlined">{item.icon}</span>
+              <span>{item.label}</span>
+              {item.active && <span className="or-nav-indicator" />}
+            </Link>
+          ))}
         </nav>
 
-        <footer className="mt-auto border-t border-outline-variant pt-md">
-          <button onClick={handleLogout} className="w-full text-on-surface-variant px-4 py-3 flex items-center gap-3 hover:bg-surface-container-high hover:text-on-surface transition-all">
-            <span className="material-symbols-outlined">logout</span>
-            <span className="font-body-md">Logout</span>
-          </button>
-        </footer>
-      </aside>
-
-      {/* Main Content Canvas */}
-      <main className="md:ml-64 flex-grow min-h-screen px-gutter py-xl bg-surface flex flex-col pb-20 md:pb-0">
-        <div className="max-w-container-max mx-auto w-full flex-grow">
-          {/* Header Section */}
-          <header className="flex flex-col md:flex-row justify-between items-start md:items-end gap-md mb-xl">
-            <div>
-              <p className="font-label-sm text-primary mb-base">WELCOME BACK</p>
-              <h2 className="font-display-lg text-headline-lg text-on-surface">Welcome back, <span className="capitalize">{user?.username}</span></h2>
-            </div>
-            <div className="flex gap-sm">
-              <Link to={`/${user?.username}`} className="px-md py-xs border border-outline-variant text-on-surface font-body-md rounded hover:border-on-surface transition-all">
-                View Public Profile
-              </Link>
-              <Link to="/upload-resume" className="px-md py-xs bg-primary text-on-primary font-bold rounded hover:opacity-90 transition-all">
-                Upload Resume
-              </Link>
-            </div>
-          </header>
-
-          {/* Bento Dashboard Grid */}
-          <div className="grid grid-cols-12 gap-md">
-            {/* Profile Completion */}
-            {completionPct < 100 && (
-              <div className="col-span-12 md:col-span-8 bg-surface-container-low border border-outline-variant rounded-xl p-lg flex flex-col justify-between shadow-lg">
-                <div className="flex justify-between items-start mb-lg">
-                  <div>
-                    <h3 className="font-headline-md text-on-surface mb-base">
-                      Profile Completion
-                    </h3>
-                    <p className="text-on-surface-variant">
-                      Complete your profile to stand out to recruiters.
-                    </p>
-                  </div>
-
-                  <span className="text-headline-md font-display-lg text-primary">
-                    {completionPct}%
-                  </span>
-                </div>
-
-                <div className="w-full h-1 bg-surface-container-highest rounded-full overflow-hidden">
-                  <div
-                    className="h-full bg-primary transition-all duration-500"
-                    style={{ width: `${completionPct}%` }}
-                  ></div>
-                </div>
-
-                <div className="mt-md flex gap-sm">
-                  <Link
-                    to="/edit-profile"
-                    className="font-label-sm text-primary flex items-center gap-1 hover:underline"
-                  >
-                    Edit Profile
-                    <span className="material-symbols-outlined text-[14px]">
-                      arrow_forward
-                    </span>
-                  </Link>
-                </div>
-              </div>
-            )}
-
-            {/* Resume Status Card */}
-            <div className="col-span-12 md:col-span-4 bg-surface-container-low border border-outline-variant rounded-xl p-lg flex flex-col items-center justify-center text-center shadow-lg">
-              <div className="w-16 h-16 rounded-full bg-surface-container-highest flex items-center justify-center mb-md">
-                {user?.resumeUrl ? (
-                  <span className="material-symbols-outlined text-primary text-[32px]" style={{ fontVariationSettings: "'FILL' 1" }}>check_circle</span>
-                ) : (
-                  <span className="material-symbols-outlined text-on-surface-variant text-[32px]">upload_file</span>
-                )}
-              </div>
-              <p className="font-label-sm text-on-surface-variant uppercase mb-base">Resume Status</p>
-              <h3 className="font-headline-md text-on-surface">{user?.resumeUrl ? 'Uploaded' : 'Not Uploaded'}</h3>
-              {!user?.resumeUrl && (
-                <Link to="/upload-resume" className="mt-md font-label-sm text-primary hover:underline">Upload Now</Link>
-              )}
-            </div>
-
-            {/* Stats: Views */}
-            <div className="col-span-12 md:col-span-6 bg-surface-container-low border border-outline-variant rounded-xl p-lg shadow-lg">
-              <div className="flex items-center gap-xs text-on-surface-variant mb-md">
-                <span className="material-symbols-outlined">visibility</span>
-                <span className="font-label-sm uppercase">Total Profile Views</span>
-              </div>
-              <div className="flex items-baseline gap-xs">
-                <span className="text-display-lg font-display-lg text-on-surface">{user?.views?.toLocaleString() || 0}</span>
-              </div>
-            </div>
+        <div className="or-sidebar-bottom">
+          <div className="or-sidebar-note">
+            <span className="material-symbols-outlined">lock</span>
+            <span>Your profile, your control.</span>
           </div>
 
-          {user?.resumeUrl && (
-            <div className="mt-md bg-surface-container-low border border-outline-variant rounded-xl overflow-hidden shadow-lg">
-              <div className="p-md border-b border-outline-variant flex justify-between items-center bg-surface-container-high">
-                <div className="flex items-center gap-xs">
-                  <span className="material-symbols-outlined text-primary">
-                    description
-                  </span>
-                  <span className="font-label-sm text-on-surface">
-                    {user.resumeOriginalName || "My Resume"}
-                  </span>
+          <button className="or-nav-link or-logout" onClick={handleLogout}>
+            <span className="material-symbols-outlined">logout</span>
+            <span>Log out</span>
+          </button>
+        </div>
+      </aside>
+
+      {/* Main content */}
+      <main className="or-main">
+        {/* Top bar */}
+        <header className="or-topbar">
+          <div className="or-breadcrumb">
+            <span>Workspace</span>
+            <span className="material-symbols-outlined">chevron_right</span>
+            <strong>Dashboard</strong>
+          </div>
+
+          <div className="or-topbar-actions">
+            <Link
+              to={`/${user?.username}`}
+              className="or-top-profile"
+              title="View your public profile"
+            >
+              <div className="or-avatar or-top-avatar">
+                {user?.profilePicture ? (
+                  <img src={user.profilePicture} alt="" />
+                ) : (
+                  <span>{initial}</span>
+                )}
+              </div>
+              <span className="or-top-profile-name">{displayName}</span>
+              <span className="material-symbols-outlined">expand_more</span>
+            </Link>
+          </div>
+        </header>
+
+        <div className="or-content">
+          {/* Page heading */}
+          <section className="or-page-heading">
+            <div>
+              <div className="or-eyebrow">
+                <span className="or-eyebrow-line" />
+                YOUR PERSONAL WORKSPACE
+              </div>
+
+              <h1>
+                Welcome back, <span>{displayName}</span>
+              </h1>
+
+              <p>
+                Manage your resume and keep your professional profile up to
+                date.
+              </p>
+            </div>
+
+            <div className="or-heading-actions">
+              <Link to={`/${user?.username}`} className="or-button or-button-secondary">
+                <span className="material-symbols-outlined">visibility</span>
+                Public profile
+              </Link>
+
+              <Link to="/upload-resume" className="or-button or-button-primary">
+                <span className="material-symbols-outlined">upload_file</span>
+                {user?.resumeUrl ? "Manage resume" : "Upload resume"}
+              </Link>
+            </div>
+          </section>
+
+          <div className="or-section-divider">
+            <span />
+          </div>
+              
+{/* Profile hero */}
+<section className="or-profile-hero">
+  <div className="or-profile-portrait-wrap">
+    <div className="or-profile-portrait">
+      {user?.profilePicture ? (
+        <img
+          src={user.profilePicture}
+          alt={`${displayName}'s profile`}
+        />
+      ) : (
+        <span>{initial}</span>
+      )}
+    </div>
+    <span className="or-profile-online-dot" />
+  </div>
+
+  <div className="or-profile-intro">
+    <span className="or-card-kicker">YOUR PROFESSIONAL PROFILE</span>
+    <h2>{displayName}</h2>
+    <p className="or-profile-username">@{user?.username}</p>
+
+    <p className="or-profile-bio">
+      {user?.bio?.trim() || "Add a professional bio to introduce yourself."}
+    </p>
+
+    <div className="or-profile-hero-actions">
+      <Link to="/edit-profile" className="or-button or-button-primary">
+        <span className="material-symbols-outlined">edit</span>
+        Edit profile
+      </Link>
+
+      <Link to={`/${user?.username}`} className="or-button or-button-secondary">
+        <span className="material-symbols-outlined">open_in_new</span>
+        Public profile
+      </Link>
+    </div>
+  </div>
+
+  <div className="or-profile-quick-stats">
+    <div>
+      <span className="or-profile-stat-number">
+        {user?.skills?.length || 0}
+      </span>
+      <span className="or-profile-stat-label">Skills</span>
+    </div>
+
+    <div>
+      <span className="or-profile-stat-number">
+        {(user?.views || 0).toLocaleString()}
+      </span>
+      <span className="or-profile-stat-label">Profile views</span>
+    </div>
+  </div>
+</section>
+
+{/* Profile details */}
+<section className="or-profile-details-card">
+  <div className="or-profile-details-heading">
+    <div>
+      <span className="or-card-kicker">ABOUT YOU</span>
+      <h2>Profile details</h2>
+    </div>
+
+    <Link to="/edit-profile" className="or-text-link">
+      Edit details
+      <span className="material-symbols-outlined">arrow_forward</span>
+    </Link>
+  </div>
+
+  <div className="or-profile-detail-row">
+    <span className="material-symbols-outlined">person</span>
+    <div>
+      <span className="or-profile-detail-label">Full name</span>
+      <strong>{user?.name?.trim() || "Not added yet"}</strong>
+    </div>
+  </div>
+
+  <div className="or-profile-detail-row">
+    <span className="material-symbols-outlined">alternate_email</span>
+    <div>
+      <span className="or-profile-detail-label">Username</span>
+      <strong>@{user?.username}</strong>
+    </div>
+  </div>
+
+  <div className="or-profile-detail-row or-skills-detail-row">
+    <span className="material-symbols-outlined">psychology</span>
+    <div className="or-profile-skills-content">
+      <span className="or-profile-detail-label">Skills</span>
+
+      {user?.skills?.length > 0 ? (
+        <div className="or-profile-skills">
+          {user.skills.map((skill, index) => (
+            <span className="or-profile-skill" key={`${skill}-${index}`}>
+              {skill}
+            </span>
+          ))}
+        </div>
+      ) : (
+        <strong>No skills added yet</strong>
+      )}
+    </div>
+  </div>
+</section>
+
+          {/* Existing dashboard information */}
+          <section className="or-overview-grid" aria-label="Account overview">
+            {/* Profile completion */}
+            <article className="or-card or-completion-card">
+              <div className="or-card-heading">
+                <div>
+                  <span className="or-card-kicker">PROFILE</span>
+                  <h2>Profile completion</h2>
                 </div>
 
-                <div className="flex gap-sm">
+                <div className="or-icon-box">
+                  <span className="material-symbols-outlined">person_check</span>
+                </div>
+              </div>
+
+              <div className="or-completion-number">
+                <span>{completionPct}%</span>
+                <span className="or-completion-caption">
+                  {completionPct === 100 ? "Profile complete" : "Completed"}
+                </span>
+              </div>
+
+              <div
+                className="or-progress-track"
+                role="progressbar"
+                aria-valuenow={completionPct}
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-label="Profile completion"
+              >
+                <div
+                  className="or-progress-fill"
+                  style={{ width: `${completionPct}%` }}
+                />
+              </div>
+
+              <div className="or-completion-footer">
+                <span>
+                  {completionPct === 100
+                    ? "Everything looks good."
+                    : "Complete your details to strengthen your profile."}
+                </span>
+
+                <Link to="/edit-profile" className="or-text-link">
+                  {completionPct === 100 ? "Review" : "Complete profile"}
+                  <span className="material-symbols-outlined">
+                    arrow_forward
+                  </span>
+                </Link>
+              </div>
+            </article>
+
+            {/* Resume status */}
+            <article className="or-card or-resume-status-card">
+              <div className="or-card-heading">
+                <div>
+                  <span className="or-card-kicker">DOCUMENT</span>
+                  <h2>Resume status</h2>
+                </div>
+
+                <div
+                  className={`or-icon-box ${
+                    user?.resumeUrl ? "or-icon-success" : ""
+                  }`}
+                >
+                  <span className="material-symbols-outlined">
+                    {user?.resumeUrl ? "task_alt" : "description"}
+                  </span>
+                </div>
+              </div>
+
+              <div className="or-status-content">
+                <span
+                  className={`or-status-pill ${
+                    user?.resumeUrl ? "is-uploaded" : "is-missing"
+                  }`}
+                >
+                  <span className="or-status-dot" />
+                  {user?.resumeUrl ? "Uploaded" : "Not uploaded"}
+                </span>
+
+                <p>
+                  {user?.resumeUrl
+                    ? "Your resume is available in your account."
+                    : "Upload your resume to get your profile ready."}
+                </p>
+              </div>
+
+              <Link to="/upload-resume" className="or-card-bottom-link">
+                {user?.resumeUrl ? "Manage your resume" : "Upload a resume"}
+                <span className="material-symbols-outlined">
+                  arrow_forward
+                </span>
+              </Link>
+            </article>
+
+            {/* Profile views */}
+            <article className="or-card or-views-card">
+              <div className="or-card-heading">
+                <div>
+                  <span className="or-card-kicker">VISIBILITY</span>
+                  <h2>Total profile views</h2>
+                </div>
+
+                <div className="or-icon-box">
+                  <span className="material-symbols-outlined">visibility</span>
+                </div>
+              </div>
+
+              <div className="or-views-number">
+                {(user?.views || 0).toLocaleString()}
+              </div>
+
+              <p className="or-muted-copy">
+                Total visits to your public profile.
+              </p>
+
+              <Link to={`/${user?.username}`} className="or-card-bottom-link">
+                View public profile
+                <span className="material-symbols-outlined">
+                  arrow_forward
+                </span>
+              </Link>
+            </article>
+
+            {/* Account information */}
+            <article className="or-card or-account-card">
+              <div className="or-card-heading">
+                <div>
+                  <span className="or-card-kicker">ACCOUNT</span>
+                  <h2>Your profile</h2>
+                </div>
+
+                <div className="or-icon-box">
+                  <span className="material-symbols-outlined">account_circle</span>
+                </div>
+              </div>
+
+              <div className="or-account-identity">
+                <div className="or-avatar or-account-avatar">
+                  {user?.profilePicture ? (
+                    <img src={user.profilePicture} alt="Your profile" />
+                  ) : (
+                    <span>{initial}</span>
+                  )}
+                </div>
+
+                <div className="or-account-identity-details">
+                  <strong>{displayName}</strong>
+                  <span>@{user?.username}</span>
+                </div>
+              </div>
+
+              <div className="or-account-fields">
+                <div>
+                  <span>Skills added</span>
+                  <strong>{user?.skills?.length || 0}</strong>
+                </div>
+
+                <div>
+                  <span>Bio</span>
+                  <strong>{user?.bio?.trim() ? "Added" : "Not added"}</strong>
+                </div>
+              </div>
+
+              <Link to="/edit-profile" className="or-card-bottom-link">
+                Edit profile details
+                <span className="material-symbols-outlined">
+                  arrow_forward
+                </span>
+              </Link>
+            </article>
+          </section>
+
+          {/* Resume preview: only shown when a resume exists */}
+          {user?.resumeUrl && (
+            <section className="or-resume-section">
+              <div className="or-resume-section-heading">
+                <div>
+                  <span className="or-card-kicker">YOUR DOCUMENT</span>
+                  <h2>My resume</h2>
+                  <p>Preview or download your current resume.</p>
+                </div>
+
+                <div className="or-resume-actions">
                   <a
                     href={user.resumeUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="font-label-sm text-primary hover:underline flex items-center gap-xs"
+                    className="or-button or-button-secondary"
                   >
-                    <span className="material-symbols-outlined text-sm">
-                      open_in_new
-                    </span>
+                    <span className="material-symbols-outlined">open_in_new</span>
                     Open
                   </a>
 
                   <a
                     href={user.resumeUrl}
                     download={user.resumeOriginalName || "resume.pdf"}
-                    className="font-label-sm text-primary hover:underline flex items-center gap-xs"
+                    className="or-button or-button-primary"
                   >
-                    <span className="material-symbols-outlined text-sm">
-                      download
-                    </span>
+                    <span className="material-symbols-outlined">download</span>
                     Download
                   </a>
                 </div>
               </div>
 
-              <iframe
-                src={`https://docs.google.com/viewer?url=${encodeURIComponent(
-                  user.resumeUrl
-                )}&embedded=true`}
-                className="w-full h-[500px]"
-                title="Resume Preview"
-              />
-            </div>
-          )}
-        </div>
+              <div className="or-resume-filebar">
+                <div className="or-resume-file-icon">
+                  <span className="material-symbols-outlined">picture_as_pdf</span>
+                </div>
 
-        <footer className="w-full mt-xl pt-xl border-t border-outline-variant">
-          <div className="flex flex-col md:flex-row justify-between items-center max-w-container-max mx-auto gap-md">
-            <p className="font-label-sm text-on-surface-variant">
-              © 2024 ONLYRESUME. All rights reserved.
-            </p>
-          </div>
-        </footer>
+                <div className="or-resume-file-details">
+                  <strong>{user.resumeOriginalName || "My Resume"}</strong>
+                  <span>Uploaded resume</span>
+                </div>
+
+                <span className="or-status-pill is-uploaded">
+                  <span className="or-status-dot" />
+                  Available
+                </span>
+              </div>
+
+              <div className="or-resume-preview">
+                <iframe
+                  src={`https://docs.google.com/viewer?url=${encodeURIComponent(
+                    user.resumeUrl
+                  )}&embedded=true`}
+                  title="Resume Preview"
+                  loading="lazy"
+                />
+              </div>
+            </section>
+          )}
+
+          <footer className="or-footer">
+            <Link to="/" className="or-footer-brand">
+              ONLYRESUME
+            </Link>
+            <span>One username. One resume. One link.</span>
+          </footer>
+        </div>
       </main>
 
-{/* Resume Onboarding Popup */}
-{showResumePopup && !user?.resumeUrl && (
-  <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/70 px-4">
+      {/* Resume onboarding popup */}
+      {showResumePopup && !user?.resumeUrl && (
+        <div className="or-modal-backdrop">
+          <section
+            className="or-onboarding-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="or-onboarding-title"
+          >
+            <button
+              type="button"
+              onClick={closeResumePopup}
+              className="or-modal-close"
+              aria-label="Close dialog"
+            >
+              <span className="material-symbols-outlined">close</span>
+            </button>
 
-    <div className="relative w-[90vw] max-w-[520px] min-w-[320px] flex-shrink-0 bg-surface-container-high border border-outline-variant rounded-2xl p-8 shadow-2xl">
+            <div className="or-modal-icon">
+              <span className="material-symbols-outlined">description</span>
+            </div>
 
-      {/* Close Button */}
-      <button
-        type="button"
-        onClick={() => {
-          setShowResumePopup(false);
-          localStorage.setItem(
-            "onlyresume_resume_popup_closed",
-            "true"
-          );
-        }}
-        className="absolute top-4 right-4 w-9 h-9 flex items-center justify-center rounded-full text-on-surface-variant hover:bg-surface-container-highest hover:text-on-surface transition-all"
-        aria-label="Close"
-      >
-        <span className="material-symbols-outlined">
-          close
-        </span>
-      </button>
+            <span className="or-card-kicker">GET STARTED</span>
+            <h2 id="or-onboarding-title">Make your profile complete.</h2>
 
-      {/* Icon */}
-      <div className="w-14 h-14 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center mb-6">
-        <span className="material-symbols-outlined text-primary text-3xl">
-          description
-        </span>
-      </div>
+            <p>
+              Upload your resume and we'll automatically fill in profile
+              details such as your name and skills. You can review and edit
+              these details anytime from Profile Settings.
+            </p>
 
-      {/* Heading */}
-      <h2 className="font-display-lg text-3xl text-on-surface pr-10">
-        Complete your profile
-      </h2>
+            <Link
+              to="/upload-resume"
+              className="or-button or-button-primary or-modal-upload"
+              onClick={closeResumePopup}
+            >
+              <span className="material-symbols-outlined">upload_file</span>
+              Upload resume
+            </Link>
 
-      {/* Description */}
-      <p className="mt-4 text-on-surface-variant leading-relaxed">
-        Upload your resume and we'll automatically fill in
-        your profile details such as your name and skills.
-      </p>
+            <button
+              type="button"
+              className="or-modal-later"
+              onClick={closeResumePopup}
+            >
+              I'll do this later
+            </button>
+          </section>
+        </div>
+      )}
 
-      <p className="mt-3 text-sm text-on-surface-variant leading-relaxed">
-        You can review and edit these details anytime from{" "}
-        <span className="text-primary font-medium">
-          Profile Settings
-        </span>.
-      </p>
+      {/* Mobile bottom navigation */}
+      <nav className="or-mobile-nav" aria-label="Mobile navigation">
+        <Link to="/dashboard" className="is-active">
+          <span className="material-symbols-outlined">grid_view</span>
+          <span>Home</span>
+        </Link>
 
-      {/* Upload Button */}
-      <Link
-        to="/upload-resume"
-        onClick={() => {
-          setShowResumePopup(false);
-          localStorage.setItem(
-            "onlyresume_resume_popup_closed",
-            "true"
-          );
-        }}
-        className="mt-7 w-full bg-primary text-on-primary py-3 px-5 rounded-lg font-semibold flex items-center justify-center gap-2 hover:opacity-90 transition-all"
-      >
-        <span className="material-symbols-outlined">
-          upload_file
-        </span>
-
-        Upload Resume
-      </Link>
-
-      {/* Bottom text */}
-      <p className="mt-4 text-center text-xs text-on-surface-variant">
-        You can also do this later from the My Resume section.
-      </p>
-
-    </div>
-  </div>
-)}
-
-      {/* BottomNavBar (Mobile Only) */}
-      <nav className="md:hidden fixed bottom-0 left-0 w-full bg-surface border-t border-outline-variant flex justify-around items-center py-sm z-50">
-        <span className="flex flex-col items-center gap-1 text-primary">
-          <span className="material-symbols-outlined" style={{ fontVariationSettings: "'FILL' 1" }}>dashboard</span>
-          <span className="font-label-sm">Home</span>
-        </span>
-        <Link className="flex flex-col items-center gap-1 text-on-surface-variant" to="/upload-resume">
+        <Link to="/upload-resume">
           <span className="material-symbols-outlined">description</span>
-          <span className="font-label-sm">Resume</span>
+          <span>Resume</span>
         </Link>
-        <Link className="flex flex-col items-center gap-1 text-on-surface-variant" to="/search">
+
+        <Link to="/search">
           <span className="material-symbols-outlined">search</span>
-          <span className="font-label-sm">Search</span>
+          <span>Search</span>
         </Link>
-        <Link className="flex flex-col items-center gap-1 text-on-surface-variant" to="/edit-profile">
+
+        <Link to="/edit-profile">
           <span className="material-symbols-outlined">settings</span>
-          <span className="font-label-sm">Profile</span>
+          <span>Profile</span>
         </Link>
       </nav>
     </div>

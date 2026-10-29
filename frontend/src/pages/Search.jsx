@@ -2,6 +2,7 @@ import { useState, useEffect, useContext } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { AuthContext } from '../context/AuthContext';
 import api from '../services/api';
+import './Search.css';
 
 const Search = () => {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -45,140 +46,135 @@ const Search = () => {
   };
 
   return (
-    <div className="min-h-screen bg-background text-on-background font-body-md">
-      {/* Top Navigation Bar */}
-      <header className="fixed top-0 w-full z-50 bg-surface border-b border-outline-variant">
-        <div className="flex justify-between items-center h-16 px-gutter max-w-container-max mx-auto">
-          <div className="font-display-lg text-headline-md text-primary tracking-tight">
-            <Link to="/">ONLYRESUME</Link>
-          </div>
-          <div className="hidden md:flex items-center gap-md">
-            <nav className="flex gap-sm">
-              <Link className="text-on-surface-variant font-body-md text-body-md hover:text-primary transition-colors duration-200" to="/">Home</Link>
-              <Link className="text-primary font-bold border-b-2 border-primary pb-1" to="/search">Directory</Link>
-            </nav>
-            <div className="flex items-center gap-xs ml-md">
-              {!user ? (
-                <>
-                  <Link to="/login" className="px-sm py-base text-secondary font-body-md hover:text-primary transition-all">Log In</Link>
-                  <Link to="/signup" className="bg-primary text-on-primary px-sm py-xs font-body-md font-bold rounded-lg hover:opacity-90 active:scale-95 transition-all">Get Started</Link>
-                </>
-              ) : (
-                <Link to="/dashboard" className="px-sm py-base text-primary font-body-md hover:opacity-80 transition-all">Dashboard</Link>
-              )}
+    <div className="or-search-page">
+      <header className="or-search-nav">
+        <Link to="/" className="or-search-brand">
+          <span className="or-search-brand-mark">O</span>
+          <span>ONLY<span>RESUME</span></span>
+        </Link>
+
+        <div className="or-search-nav-right">
+          <nav className="or-search-nav-links">
+            <Link to="/">Home</Link>
+            <Link to="/search" className="or-search-nav-active">Directory</Link>
+          </nav>
+          {!user ? (
+            <div className="or-search-nav-actions">
+              <Link to="/login" className="or-search-login">Log in</Link>
+              <Link to="/signup" className="or-search-button or-search-button-primary">Get started <span aria-hidden="true">↗</span></Link>
             </div>
-          </div>
-          {/* Mobile Menu */}
-          <div className="md:hidden flex items-center gap-sm">
-            {!user ? (
-              <Link to="/login" className="text-primary font-body-md text-sm">Log In</Link>
-            ) : (
-              <Link to="/dashboard" className="text-primary font-body-md text-sm">Dashboard</Link>
-            )}
-          </div>
+          ) : (
+            <Link to="/dashboard" className="or-search-button or-search-button-primary">Dashboard <span aria-hidden="true">↗</span></Link>
+          )}
         </div>
       </header>
 
-      <main className="pt-xl pb-xl px-gutter max-w-container-max mx-auto mt-16">
-        {/* Search Section */}
-        <section className="mt-xl mb-xl">
-          <div className="flex flex-col gap-md max-w-2xl">
-            <h1 className="font-headline-lg text-headline-lg text-on-surface">Find talent</h1>
-            <form onSubmit={onSubmit} className="relative">
-              <span className="material-symbols-outlined absolute left-sm top-1/2 -translate-y-1/2 text-outline">search</span>
-              <input
-                className="w-full bg-surface-container border border-outline-variant px-xl py-sm rounded-lg focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all font-body-lg text-body-lg text-on-surface"
-                placeholder="Search by name, username, bio, or skill..."
-                type="text"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-              />
-              <button
-                type="submit"
-                className="absolute right-sm top-1/2 -translate-y-1/2 bg-primary text-on-primary px-md py-xs rounded font-label-sm hover:opacity-90 transition-all"
-              >
-                Search
-              </button>
-            </form>
+      <main className="or-search-main">
+        <div className="or-search-breadcrumb"><Link to="/">Home</Link><span>/</span><span>Directory</span></div>
+
+        <section className="or-search-intro">
+          <div className="or-search-intro-copy">
+            <p className="or-search-eyebrow"><span className="or-search-live-dot" /> THE PROFESSIONAL DIRECTORY</p>
+            <h1>Find your next<br /><span>great connection.</span></h1>
+            <p className="or-search-description">Discover people by name, skills, or experience. Every profile has one simple link to their resume.</p>
+          </div>
+          <div className="or-search-intro-art" aria-hidden="true">
+            <div className="or-search-orbit or-search-orbit-one" />
+            <div className="or-search-orbit or-search-orbit-two" />
+            <div className="or-search-art-card or-search-art-card-back"><span className="or-search-art-avatar">A</span><span className="or-search-art-lines"><i /><i /><i /></span></div>
+            <div className="or-search-art-card or-search-art-card-front"><span className="or-search-art-check">✓</span><span className="or-search-art-card-label">PROFILE LINK</span><strong>Ready to share</strong><span className="or-search-art-link">onlyresume.com/you ↗</span></div>
+            <span className="or-search-art-spark">✳</span>
           </div>
         </section>
 
-        {/* Results */}
-        {loading ? (
-          <div className="text-center py-xl">
-            <p className="text-on-surface-variant font-body-md">Searching...</p>
-          </div>
-        ) : searched && results.length === 0 ? (
-          <div className="text-center py-xl">
-            <span className="material-symbols-outlined text-on-surface-variant text-[48px] block mb-md">search_off</span>
-            <p className="text-on-surface-variant font-body-md">No users found matching your query.</p>
-          </div>
-        ) : results.length > 0 ? (
-          <>
-            <div className="flex justify-between items-end mb-md border-b border-outline-variant pb-xs">
-              <span className="font-label-sm text-label-sm text-outline-variant uppercase">{results.length} RESULT{results.length !== 1 ? 'S' : ''} FOUND</span>
+        <section className="or-search-search-panel">
+          <form onSubmit={onSubmit} className="or-search-form">
+            <span className="or-search-magnify" aria-hidden="true">⌕</span>
+            <input
+              className="or-search-input"
+              placeholder="Search by name, username, bio, or skill..."
+              type="text"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              aria-label="Search professionals"
+            />
+            {query && <button type="button" className="or-search-clear" onClick={() => setQuery('')} aria-label="Clear search">×</button>}
+            <button type="submit" className="or-search-submit" disabled={loading}> {loading ? 'Searching…' : 'Search'} <span aria-hidden="true">↗</span></button>
+          </form>
+          <div className="or-search-search-hint"><span aria-hidden="true">↳</span> Try a skill like React, Python, design, or marketing</div>
+        </section>
+
+        <section className="or-search-results-section">
+          {loading ? (
+            <div className="or-search-state">
+              <div className="or-search-loader" />
+              <h2>Finding the right people</h2>
+              <p>Searching profiles for “{query.trim()}”</p>
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-md">
-              {results.map((profile) => (
-                <div key={profile._id} className="card-hover-effect bg-surface-container-low border border-outline-variant p-md flex flex-col gap-sm rounded-xl">
-                  <div className="flex justify-between items-start">
-                    <div className="flex gap-sm">
-                      <div className="w-16 h-16 rounded-full overflow-hidden border border-outline-variant bg-surface-container-highest">
+          ) : searched && results.length === 0 ? (
+            <div className="or-search-state or-search-state-box">
+              <div className="or-search-state-icon">⌕</div>
+              <p className="or-search-eyebrow">NO MATCHES THIS TIME</p>
+              <h2>No profiles found</h2>
+              <p>We couldn’t find anyone matching “{searchParams.get('q') || query}”. Try another name or skill.</p>
+              <button type="button" className="or-search-button or-search-button-outline" onClick={() => { setQuery(''); setResults([]); setSearched(false); setSearchParams({}); }}>Clear search</button>
+            </div>
+          ) : results.length > 0 ? (
+            <>
+              <div className="or-search-results-heading">
+                <div><p className="or-search-eyebrow">YOUR SEARCH RESULTS</p><h2>People to know<span>.</span></h2></div>
+                <div className="or-search-result-count"><strong>{results.length.toString().padStart(2, '0')}</strong><span>PROFILE{results.length !== 1 ? 'S' : ''} FOUND</span></div>
+              </div>
+              <div className="or-search-results-grid">
+                {results.map((profile) => (
+                  <article key={profile._id || profile.username} className="or-search-profile-card">
+                    <div className="or-search-card-top">
+                      <div className="or-search-avatar">
                         {profile.profilePicture ? (
-                          <img
-                            src={profile.profilePicture}
-                            alt={profile.username}
-                            className="w-full h-full object-cover"
-                          />
+                          <img src={profile.profilePicture} alt={profile.username || 'Profile'} />
                         ) : (
-                          <div className="w-full h-full flex items-center justify-center text-headline-md text-primary font-bold">
-                            {profile.username?.charAt(0).toUpperCase()}
-                          </div>
+                          <span>{(profile.name || profile.username || '?').charAt(0).toUpperCase()}</span>
                         )}
                       </div>
-                      <div>
-                        <h3 className="font-headline-md text-headline-md text-on-surface capitalize">{profile.name || profile.username}</h3>
-                        <span className="font-label-sm text-label-sm text-primary">@{profile.username}</span>
+                      <div className="or-search-card-identity">
+                        <h3>{profile.name || profile.username}</h3>
+                        <p>@{profile.username}</p>
                       </div>
+                      <span className="or-search-card-badge"><span className="or-search-live-dot" /> PROFILE</span>
                     </div>
-                  </div>
-
-                  <p className="text-on-surface-variant font-body-md line-clamp-2">
-                    {profile.bio || 'No bio provided.'}
-                  </p>
-
-                  {profile.skills && profile.skills.length > 0 && (
-                    <div className="flex flex-wrap gap-xs py-base">
-                      {profile.skills.slice(0, 3).map((skill, idx) => (
-                        <span key={idx} className="font-label-sm text-label-sm bg-surface-container-highest text-on-surface-variant px-sm py-base rounded-base">
-                          {skill}
-                        </span>
-                      ))}
-                      {profile.skills.length > 3 && (
-                        <span className="font-label-sm text-label-sm text-on-surface-variant">+{profile.skills.length - 3} more</span>
-                      )}
+                    <p className="or-search-card-bio">{profile.bio || 'This person hasn’t added a bio yet.'}</p>
+                    <div className="or-search-card-skills">
+                      {profile.skills && profile.skills.length > 0 ? (
+                        <>
+                          {profile.skills.slice(0, 3).map((skill, idx) => <span className="or-search-skill" key={`${skill}-${idx}`}>{skill}</span>)}
+                          {profile.skills.length > 3 && <span className="or-search-skill-more">+{profile.skills.length - 3} more</span>}
+                        </>
+                      ) : <span className="or-search-no-skills">Skills not listed</span>}
                     </div>
-                  )}
-
-                  <div className="mt-auto pt-sm flex justify-between items-center border-t border-outline-variant">
-                    <div className="flex gap-xs text-outline items-center">
-                      <span className="material-symbols-outlined text-sm">visibility</span>
-                      <span className="font-label-sm text-label-sm">{profile.views || 0} views</span>
+                    <div className="or-search-card-footer">
+                      <div className="or-search-views"><span aria-hidden="true">◉</span><span>{(profile.views || 0).toLocaleString()} views</span></div>
+                      <Link to={`/${profile.username}`} className="or-search-view-profile">View profile <span aria-hidden="true">↗</span></Link>
                     </div>
-                    <Link to={`/${profile.username}`} className="border border-outline-variant text-on-surface px-md py-xs font-label-sm hover:bg-primary hover:text-on-primary hover:border-primary transition-all rounded">
-                      View Profile
-                    </Link>
-                  </div>
-                </div>
-              ))}
+                  </article>
+                ))}
+              </div>
+            </>
+          ) : (
+            <div className="or-search-empty">
+              <div className="or-search-empty-graphic"><span className="or-search-empty-ring" /><span className="or-search-empty-person">⌕</span><span className="or-search-empty-star">✳</span></div>
+              <p className="or-search-eyebrow">YOUR NEXT CONNECTION STARTS HERE</p>
+              <h2>Good people are<br /><span>one search away.</span></h2>
+              <p>Search by a name, username, bio, or skill to discover professionals and explore their resumes.</p>
             </div>
-          </>
-        ) : !searched ? (
-          <div className="text-center py-xl">
-            <span className="material-symbols-outlined text-on-surface-variant text-[48px] block mb-md">group_search</span>
-            <p className="text-on-surface-variant font-body-md">Enter a name, username, bio, or skill to find professionals.</p>
-          </div>
-        ) : null}
+          )}
+        </section>
+
+        <footer className="or-search-footer">
+          <Link to="/" className="or-search-brand"><span className="or-search-brand-mark">O</span><span>ONLY<span>RESUME</span></span></Link>
+          <p>One profile. One link. Your next opportunity.</p>
+          <div className="or-search-footer-links"><Link to="/">Home</Link><Link to="/search">Directory</Link>{!user && <Link to="/signup">Create profile</Link>}</div>
+          <span className="or-search-copyright">© 2026 ONLYRESUME</span>
+        </footer>
       </main>
     </div>
   );

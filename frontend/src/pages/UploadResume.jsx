@@ -2,328 +2,268 @@ import { useState, useContext } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { AuthContext } from "../context/AuthContext";
 import api from "../services/api";
+import "./UploadResume.css";
 
 const UploadResume = () => {
-    const [file, setFile] = useState(null);
-    const [uploading, setUploading] = useState(false);
-    const [uploadError, setUploadError] = useState('');
-    const [uploadSuccess, setUploadSuccess] = useState(false);
+  const [file, setFile] = useState(null);
+  const [uploading, setUploading] = useState(false);
+  const [uploadError, setUploadError] = useState("");
+  const [uploadSuccess, setUploadSuccess] = useState(false);
+  const [extractedData, setExtractedData] = useState({ name: "", skills: [] });
 
-    const [extractedData, setExtractedData] = useState({
-        name: "",
-        skills: [],
-    });
+  const navigate = useNavigate();
+  const { user, logout } = useContext(AuthContext);
 
-    const navigate = useNavigate();
-    const { user, logout } = useContext(AuthContext);
+  const handleLogout = () => {
+    logout();
+    navigate("/login");
+  };
 
-    const handleLogout = () => {
-        logout();
-        navigate("/login");
-    };
+  const handleFileChange = (e) => {
+    const selectedFile = e.target.files?.[0];
+    setUploadError("");
+    setUploadSuccess(false);
+    setExtractedData({ name: "", skills: [] });
 
-    const handleFileChange = (e) => {
-        setUploadError('');
-        setUploadSuccess(false);
+    if (!selectedFile) {
+      setFile(null);
+      return;
+    }
 
-        setExtractedData({
-            name: "",
-            skills: [],
-        });
+    if (selectedFile.type !== "application/pdf" && !selectedFile.name.toLowerCase().endsWith(".pdf")) {
+      setFile(null);
+      setUploadError("Please select a PDF file.");
+      e.target.value = "";
+      return;
+    }
 
-        setFile(e.target.files[0]);
-    };
+    if (selectedFile.size > 5 * 1024 * 1024) {
+      setFile(null);
+      setUploadError("File size must be under 5MB.");
+      e.target.value = "";
+      return;
+    }
 
-    const handleUpload = async () => {
-        if (!file) {
-            setUploadError("Please select a PDF file first.");
-            return;
-        }
-        if (file.size > 5 * 1024 * 1024) {
-            setUploadError("File size must be under 5MB.");
-            return;
-        }
+    setFile(selectedFile);
+  };
 
-        try {
-            setUploading(true);
-            setUploadError('');
-            setUploadSuccess(false);
+  const handleUpload = async () => {
+    if (!file) {
+      setUploadError("Please select a PDF file first.");
+      return;
+    }
 
-            const formData = new FormData();
-            formData.append("resume", file);
+    if (file.size > 5 * 1024 * 1024) {
+      setUploadError("File size must be under 5MB.");
+      return;
+    }
 
-            const response = await api.post("/user/upload-resume", formData, {
-                headers: {
-                    "Content-Type": "multipart/form-data",
-                },
-            });
+    try {
+      setUploading(true);
+      setUploadError("");
+      setUploadSuccess(false);
 
-            const data = response.data;
+      const formData = new FormData();
+      formData.append("resume", file);
 
-            setExtractedData({
-                name: data.profileName || data.extractedName || "",
-                skills: data.profileSkills || data.extractedSkills || [],
-            });
+      const response = await api.post("/user/upload-resume", formData, {
+        headers: { "Content-Type": "multipart/form-data" },
+      });
 
-            setUploadSuccess(true);
-            setFile(null);
-        } catch (error) {
-            setUploadError(error.response?.data?.message || "Upload failed. Please try again.");
-        } finally {
-            setUploading(false);
-        }
-    };
+      const data = response.data || {};
+      setExtractedData({
+        name: data.profileName || data.extractedName || "",
+        skills: Array.isArray(data.profileSkills || data.extractedSkills)
+          ? data.profileSkills || data.extractedSkills
+          : [],
+      });
 
-    return (
-        <div className="min-h-screen bg-background text-on-background font-body-md">
-            {/* Sidebar Navigation - hidden on mobile */}
-            <aside className="h-screen w-64 fixed left-0 top-0 bg-surface-container border-r border-outline-variant flex-col py-md z-40 hidden md:flex">
-                <div className="px-md mb-xl">
-                    <Link to="/" className="font-display-lg text-headline-md text-primary tracking-tight">ONLYRESUME</Link>
-                </div>
-                <div className="flex-grow overflow-y-auto">
-                    <nav className="flex flex-col">
-                        <Link to="/dashboard" className="text-on-surface-variant px-4 py-3 flex items-center gap-3 hover:bg-surface-container-high hover:text-on-surface transition-all">
-                            <span className="material-symbols-outlined">dashboard</span>
-                            <span>Dashboard</span>
-                        </Link>
-                        <span className="bg-surface-container-highest text-primary border-r-4 border-primary px-4 py-3 flex items-center gap-3 transition-all">
-                            <span className="material-symbols-outlined">description</span>
-                            <span>My Resume</span>
-                        </span>
-                        <Link to="/edit-profile" className="text-on-surface-variant px-4 py-3 flex items-center gap-3 hover:bg-surface-container-high hover:text-on-surface transition-all">
-                            <span className="material-symbols-outlined">settings</span>
-                            <span>Profile Settings</span>
-                        </Link>
-                        <Link to={`/${user?.username}`} className="text-on-surface-variant px-4 py-3 flex items-center gap-3 hover:bg-surface-container-high hover:text-on-surface transition-all">
-                            <span className="material-symbols-outlined">visibility</span>
-                            <span>Public View</span>
-                        </Link>
-                        <Link to="/search" className="text-on-surface-variant px-4 py-3 flex items-center gap-3 hover:bg-surface-container-high hover:text-on-surface transition-all">
-                            <span className="material-symbols-outlined">search</span>
-                            <span>Search</span>
-                        </Link>
-                    </nav>
-                </div>
-                <div className="px-md mt-auto pt-md border-t border-outline-variant flex flex-col gap-sm">
-                    <div className="flex items-center gap-sm mb-md">
-                        <div className="w-10 h-10 rounded-full bg-surface-container-highest flex items-center justify-center border border-outline text-primary font-bold">
-                            {user?.username?.charAt(0).toUpperCase()}
-                        </div>
-                        <div>
-                            <p className="font-body-md text-on-surface leading-none capitalize">{user?.username}</p>
-                            <p className="font-label-sm text-primary">Member</p>
-                        </div>
-                    </div>
-                    <button
-                        onClick={handleLogout}
-                        className="w-full text-on-surface-variant px-4 py-2 flex items-center gap-3 text-label-sm hover:text-on-surface hover:bg-surface-container-high transition-all rounded"
-                    >
-                        <span className="material-symbols-outlined">logout</span>
-                        Logout
-                    </button>
-                </div>
-            </aside>
+      setUploadSuccess(true);
+      setFile(null);
+      const input = document.getElementById("or-resume-file-input");
+      if (input) input.value = "";
+    } catch (error) {
+      setUploadError(error.response?.data?.message || "Upload failed. Please try again.");
+    } finally {
+      setUploading(false);
+    }
+  };
 
-            {/* Mobile Header */}
-            <header className="md:hidden fixed top-0 w-full z-50 bg-surface border-b border-outline-variant h-16 px-gutter flex justify-between items-center">
-                <Link to="/" className="font-display-lg text-headline-md text-primary tracking-tight">ONLYRESUME</Link>
-                <Link to="/dashboard" className="text-on-surface-variant">
-                    <span className="material-symbols-outlined">dashboard</span>
-                </Link>
-            </header>
+  const clearSelection = () => {
+    setFile(null);
+    setUploadError("");
+    setUploadSuccess(false);
+    const input = document.getElementById("or-resume-file-input");
+    if (input) input.value = "";
+  };
 
-            {/* Main Content Area */}
-            <main className="md:ml-64 min-h-screen flex flex-col pt-16 md:pt-0">
-                {/* Top Utility Bar */}
-                <header className="h-16 flex items-center justify-between px-xl border-b border-outline-variant">
-                    <div className="flex items-center gap-sm">
-                        <span className="font-label-sm text-on-surface-variant uppercase tracking-widest">Workspace</span>
-                        <span className="material-symbols-outlined text-on-surface-variant" style={{ fontSize: "14px" }}>chevron_right</span>
-                        <span className="font-label-sm text-primary uppercase tracking-widest">Resume Upload</span>
-                    </div>
-                </header>
+  const avatarLetter = user?.username?.charAt(0)?.toUpperCase() || "U";
 
-                {/* Page Canvas */}
-                <section className="flex-grow px-gutter md:px-xl py-xl max-w-container-max mx-auto w-full">
-                    <div className="mb-xl">
-                        <h2 className="font-display-lg text-headline-lg text-on-surface mb-xs">Refine your narrative.</h2>
-                        <p className="font-body-lg text-on-surface-variant max-w-2xl">Upload your latest resume. PDF only, max 5MB.</p>
-                    </div>
+  return (
+    <div className="or-resume-page">
+      <aside className="or-resume-sidebar">
+        <Link to="/" className="or-resume-brand">ONLY<span>RESUME</span></Link>
 
-                    {/* Status messages */}
-                    {uploadError && (
-                        <div className="mb-md p-md bg-error/10 border border-error/30 rounded-lg">
-                            <p className="text-error font-body-md">{uploadError}</p>
-                        </div>
-                    )}
-                    {uploadSuccess && (
-                        <div className="mb-xl p-xl bg-primary/10 border border-primary/30 rounded-xl">
-
-                            <div className="flex items-start gap-md">
-                                <span className="material-symbols-outlined text-primary text-2xl">
-                                    check_circle
-                                </span>
-
-                                <div className="flex-1">
-                                    <h3 className="font-headline-md text-on-surface text-xl">
-                                        Resume uploaded successfully
-                                    </h3>
-
-                                    <p className="mt-1 text-sm text-on-surface-variant">
-                                        We found these details from your resume.
-                                    </p>
-
-                                    {/* Name */}
-                                    {extractedData.name && (
-                                        <div className="mt-5">
-                                            <p className="font-label-sm text-on-surface-variant uppercase tracking-wider">
-                                                Name
-                                            </p>
-
-                                            <p className="mt-1 text-on-surface font-medium">
-                                                {extractedData.name}
-                                            </p>
-                                        </div>
-                                    )}
-
-                                    {/* Skills */}
-                                    {extractedData.skills.length > 0 && (
-                                        <div className="mt-5">
-                                            <p className="font-label-sm text-on-surface-variant uppercase tracking-wider">
-                                                Skills
-                                            </p>
-
-                                            <div className="flex flex-wrap gap-2 mt-2">
-                                                {extractedData.skills.map((skill, index) => (
-                                                    <span
-                                                        key={`${skill}-${index}`}
-                                                        className="px-3 py-1.5 bg-surface-container-highest border border-outline-variant rounded-full text-sm text-primary"
-                                                    >
-                                                        {skill}
-                                                    </span>
-                                                ))}
-                                            </div>
-                                        </div>
-                                    )}
-
-                                    <p className="mt-5 text-xs text-on-surface-variant">
-                                        These details have been added to your profile automatically.
-                                    </p>
-                                </div>
-                            </div>
-                        </div>
-                    )}
-
-                    <div className="grid grid-cols-1 lg:grid-cols-12 gap-xl">
-                        {/* Left Column: Upload */}
-                        <div className="lg:col-span-7">
-                            <div className="relative group bg-surface-container-low border-2 border-dashed border-outline-variant rounded-xl p-xl flex flex-col items-center justify-center transition-all duration-300 hover:border-primary cursor-pointer h-[300px] md:h-[400px]">
-                                <input
-                                    accept=".pdf"
-                                    className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
-                                    id="file-input"
-                                    type="file"
-                                    onChange={handleFileChange}
-                                />
-                                <div className="flex flex-col items-center text-center">
-                                    <div className="w-16 h-16 bg-surface-container-high rounded-full flex items-center justify-center mb-md border border-outline-variant group-hover:border-primary transition-colors">
-                                        <span className="material-symbols-outlined text-primary text-headline-md">upload</span>
-                                    </div>
-                                    {file ? (
-                                        <>
-                                            <p className="font-headline-md text-on-surface mb-xs">{file.name}</p>
-                                            <p className="font-body-md text-on-surface-variant">{(file.size / 1024 / 1024).toFixed(2)} MB</p>
-                                        </>
-                                    ) : (
-                                        <>
-                                            <p className="font-headline-md text-on-surface mb-xs">Drag and drop your file</p>
-                                            <p className="font-body-md text-on-surface-variant mb-md">or click to browse</p>
-                                            <div className="bg-surface-container-highest px-md py-xs rounded-full border border-outline-variant">
-                                                <span className="font-label-sm text-primary">PDF only · Max 5MB</span>
-                                            </div>
-                                        </>
-                                    )}
-                                </div>
-                            </div>
-                            <div className="mt-md flex gap-md items-start p-md bg-surface-container-lowest border border-outline-variant rounded-lg">
-                                <span className="material-symbols-outlined text-primary">info</span>
-                                <p className="font-body-md text-on-surface-variant text-sm">
-                                    Ensure your PDF is not password-protected and contains selectable text for best results.
-                                </p>
-                            </div>
-                        </div>
-
-                        {/* Right Column: Action */}
-                        <div className="lg:col-span-5">
-                            <div className="bg-surface-container border border-outline-variant rounded-xl overflow-hidden">
-                                <div className="p-md border-b border-outline-variant flex justify-between items-center bg-surface-container-high">
-                                    <span className="font-label-sm text-on-surface">Upload Resume</span>
-                                </div>
-                                <div className="p-xl flex flex-col items-center gap-md">
-                                    <div className="w-24 h-32 bg-white border border-outline-variant shadow-lg flex items-center justify-center relative overflow-hidden">
-                                        <div className="w-full h-full p-xs flex flex-col gap-xs opacity-20">
-                                            <div className="w-3/4 h-2 bg-black"></div>
-                                            <div className="w-1/2 h-1 bg-black"></div>
-                                            <div className="w-full h-1 bg-black"></div>
-                                            <div className="w-full h-1 bg-black"></div>
-                                            <div className="w-5/6 h-1 bg-black"></div>
-                                        </div>
-                                        <span className="absolute inset-0 flex items-center justify-center text-black font-label-sm bg-white/60">PDF</span>
-                                    </div>
-                                    <div className="w-full space-y-sm">
-                                        <button
-                                            onClick={handleUpload}
-                                            disabled={uploading || !file}
-                                            className="w-full bg-primary text-on-primary py-sm font-medium hover:opacity-90 active:scale-[0.98] transition-all disabled:opacity-60 disabled:cursor-not-allowed rounded"
-                                        >
-                                            {uploading ? "Uploading..." : "Upload Resume"}
-                                        </button>
-                                        {file && (
-                                            <button
-                                                onClick={() => { setFile(null); setUploadError(''); setUploadSuccess(false); }}
-                                                className="w-full border border-transparent text-on-surface-variant py-sm font-medium hover:text-error transition-colors flex items-center justify-center gap-sm"
-                                            >
-                                                <span className="material-symbols-outlined" style={{ fontSize: "20px" }}>clear</span>
-                                                Clear Selection
-                                            </button>
-                                        )}
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </section>
-
-                {/* Footer */}
-                <footer className="mt-auto border-t border-outline-variant bg-surface-container-lowest w-full py-xl">
-                    <div className="flex flex-col md:flex-row justify-between items-center px-gutter max-w-container-max mx-auto w-full">
-                        <p className="font-label-sm text-on-surface-variant mb-md md:mb-0">© 2024 ONLYRESUME. All rights reserved.</p>
-                    </div>
-                </footer>
-            </main>
-
-            {/* Mobile Bottom Nav */}
-            <nav className="md:hidden fixed bottom-0 left-0 w-full bg-surface border-t border-outline-variant flex justify-around items-center py-sm z-50">
-                <Link className="flex flex-col items-center gap-1 text-on-surface-variant" to="/dashboard">
-                    <span className="material-symbols-outlined">dashboard</span>
-                    <span className="font-label-sm">Home</span>
-                </Link>
-                <span className="flex flex-col items-center gap-1 text-primary">
-                    <span className="material-symbols-outlined" style={{ fontVariationSettings: "'FILL' 1" }}>description</span>
-                    <span className="font-label-sm">Resume</span>
-                </span>
-                <Link className="flex flex-col items-center gap-1 text-on-surface-variant" to="/search">
-                    <span className="material-symbols-outlined">search</span>
-                    <span className="font-label-sm">Search</span>
-                </Link>
-                <Link className="flex flex-col items-center gap-1 text-on-surface-variant" to="/edit-profile">
-                    <span className="material-symbols-outlined">settings</span>
-                    <span className="font-label-sm">Profile</span>
-                </Link>
-            </nav>
+        <div className="or-resume-sidebar-user">
+          <div className="or-resume-mini-avatar">
+            {user?.profilePicture ? <img src={user.profilePicture} alt="" /> : avatarLetter}
+          </div>
+          <div className="or-resume-user-copy">
+            <strong>{user?.name || user?.username || "Member"}</strong>
+            <span>@{user?.username}</span>
+          </div>
         </div>
-    );
+
+        <p className="or-resume-nav-label">WORKSPACE</p>
+        <nav className="or-resume-nav">
+          <Link to="/dashboard"><span className="material-symbols-outlined">dashboard</span>Dashboard</Link>
+          <span className="is-active"><span className="material-symbols-outlined">description</span>My Resume</span>
+          <Link to="/edit-profile"><span className="material-symbols-outlined">manage_accounts</span>Edit Profile</Link>
+          <Link to={`/${user?.username || ""}`}><span className="material-symbols-outlined">open_in_new</span>Public Profile</Link>
+          <Link to="/search"><span className="material-symbols-outlined">search</span>Discover People</Link>
+        </nav>
+
+        <div className="or-resume-sidebar-bottom">
+          <div className="or-resume-sidebar-tip">
+            <span className="material-symbols-outlined">lightbulb</span>
+            <p>A clear, current resume helps people understand your experience.</p>
+          </div>
+          <button type="button" className="or-resume-logout" onClick={handleLogout}>
+            <span className="material-symbols-outlined">logout</span>Log out
+          </button>
+        </div>
+      </aside>
+
+      <main className="or-resume-main">
+        <header className="or-resume-topbar">
+          <div className="or-resume-breadcrumb">
+            <span>Workspace</span>
+            <span className="material-symbols-outlined">chevron_right</span>
+            <strong>My Resume</strong>
+          </div>
+          <Link to={`/${user?.username || ""}`} className="or-resume-view-profile">
+            <span className="material-symbols-outlined">visibility</span>View public profile
+          </Link>
+        </header>
+
+        <div className="or-resume-content">
+          <section className="or-resume-heading">
+            <div>
+              <p className="or-resume-eyebrow">YOUR CAREER, IN ONE PLACE</p>
+              <h1>Make your next move.</h1>
+              <p className="or-resume-subtitle">Upload your latest resume and let OnlyResume update the details it can extract from your PDF.</p>
+            </div>
+            <div className="or-resume-heading-icon"><span className="material-symbols-outlined">description</span></div>
+          </section>
+
+          <div className="or-resume-requirements">
+            <div><span className="material-symbols-outlined">picture_as_pdf</span><span><strong>PDF format</strong><small>Only PDF files are accepted</small></span></div>
+            <div><span className="material-symbols-outlined">data_usage</span><span><strong>5 MB maximum</strong><small>Keep your file lightweight</small></span></div>
+            <div><span className="material-symbols-outlined">text_fields</span><span><strong>Selectable text</strong><small>Best for extracting details</small></span></div>
+          </div>
+
+          {uploadError && (
+            <div className="or-resume-alert is-error" role="alert">
+              <span className="material-symbols-outlined">error</span><p>{uploadError}</p>
+              <button type="button" aria-label="Dismiss error" onClick={() => setUploadError("")}><span className="material-symbols-outlined">close</span></button>
+            </div>
+          )}
+
+          {uploadSuccess && (
+            <section className="or-resume-success-card" role="status">
+              <div className="or-resume-success-icon"><span className="material-symbols-outlined">check_circle</span></div>
+              <div className="or-resume-success-content">
+                <p className="or-resume-eyebrow">UPLOAD COMPLETE</p>
+                <h2>Resume uploaded successfully</h2>
+                <p className="or-resume-muted">Here are the details returned from your uploaded resume.</p>
+                {(extractedData.name || extractedData.skills.length > 0) ? (
+                  <div className="or-resume-extracted-grid">
+                    {extractedData.name && <div><small>NAME FOUND</small><strong>{extractedData.name}</strong></div>}
+                    {extractedData.skills.length > 0 && <div className="or-resume-extracted-skills"><small>SKILLS FOUND</small><div>{extractedData.skills.map((skill, index) => <span key={`${skill}-${index}`}>{skill}</span>)}</div></div>}
+                  </div>
+                ) : (
+                  <p className="or-resume-muted or-resume-no-extraction">The upload completed, but no name or skills were returned for display.</p>
+                )}
+                <p className="or-resume-success-footnote"><span className="material-symbols-outlined">info</span>Extracted details are based on the information returned by the server.</p>
+              </div>
+              <button type="button" className="or-resume-dismiss-success" aria-label="Dismiss success message" onClick={() => setUploadSuccess(false)}><span className="material-symbols-outlined">close</span></button>
+            </section>
+          )}
+
+          <section className="or-resume-workspace">
+            <div className="or-resume-upload-column">
+              <div className="or-resume-card-heading">
+                <div><h2>Upload a resume</h2><p>Choose a PDF from your device.</p></div>
+                <span className="or-resume-card-heading-icon material-symbols-outlined">cloud_upload</span>
+              </div>
+
+              <label htmlFor="or-resume-file-input" className={`or-resume-dropzone ${file ? "has-file" : ""} ${uploading ? "is-uploading" : ""}`}>
+                <input id="or-resume-file-input" type="file" accept=".pdf,application/pdf" onChange={handleFileChange} disabled={uploading} />
+                <div className="or-resume-upload-illustration">
+                  {file ? <span className="material-symbols-outlined">picture_as_pdf</span> : <span className="material-symbols-outlined">cloud_upload</span>}
+                </div>
+                {file ? (
+                  <>
+                    <h3>{file.name}</h3>
+                    <p>{(file.size / 1024 / 1024).toFixed(2)} MB · Ready to upload</p>
+                    <span className="or-resume-browse-text">Choose a different file</span>
+                  </>
+                ) : (
+                  <>
+                    <h3>Drop your resume here</h3>
+                    <p>or <span className="or-resume-browse-text">browse files</span> from your device</p>
+                    <span className="or-resume-file-badge">PDF ONLY <i /> UP TO 5 MB</span>
+                  </>
+                )}
+              </label>
+
+              <div className="or-resume-upload-note">
+                <span className="material-symbols-outlined">info</span>
+                <p>For best results, use a PDF that is not password-protected and contains selectable text rather than scanned images.</p>
+              </div>
+            </div>
+
+            <aside className="or-resume-action-card">
+              <div className="or-resume-action-top">
+                <span className="or-resume-action-kicker">READY WHEN YOU ARE</span>
+                <span className="material-symbols-outlined">verified_user</span>
+              </div>
+              <div className="or-resume-document-art" aria-hidden="true">
+                <div className="or-resume-document-header"><span></span><span></span></div>
+                <div className="or-resume-document-rule"></div>
+                <div className="or-resume-document-lines"><i></i><i></i><i></i><i></i><i></i></div>
+                <div className="or-resume-document-section"></div>
+                <div className="or-resume-document-lines"><i></i><i></i><i></i></div>
+                <span className="or-resume-pdf-stamp">PDF</span>
+              </div>
+              <h3>{file ? "Your file is ready" : "Your next chapter starts here"}</h3>
+              <p>{file ? "Check the selected file, then upload it securely to your profile." : "Choose your latest resume to keep your profile current."}</p>
+              <button type="button" className="or-resume-upload-button" onClick={handleUpload} disabled={uploading || !file}>
+                <span className="material-symbols-outlined">{uploading ? "progress_activity" : "upload_file"}</span>
+                {uploading ? "Uploading resume..." : "Upload resume"}
+              </button>
+              {file && <button type="button" className="or-resume-clear-button" onClick={clearSelection} disabled={uploading}>Clear selection</button>}
+              <div className="or-resume-privacy-note"><span className="material-symbols-outlined">lock</span><span>Your file is handled by your OnlyResume account.</span></div>
+            </aside>
+          </section>
+
+          <footer className="or-resume-footer">© 2026 ONLYRESUME <span>Built for your next opportunity.</span></footer>
+        </div>
+      </main>
+
+      <header className="or-resume-mobile-header">
+        <Link to="/" className="or-resume-brand">ONLY<span>RESUME</span></Link>
+        <Link to="/dashboard" aria-label="Dashboard"><span className="material-symbols-outlined">dashboard</span></Link>
+      </header>
+
+      <nav className="or-resume-mobile-nav" aria-label="Mobile navigation">
+        <Link to="/dashboard"><span className="material-symbols-outlined">dashboard</span><small>Home</small></Link>
+        <span className="is-active"><span className="material-symbols-outlined">description</span><small>Resume</small></span>
+        <Link to="/search"><span className="material-symbols-outlined">search</span><small>Search</small></Link>
+        <Link to="/edit-profile"><span className="material-symbols-outlined">person</span><small>Profile</small></Link>
+      </nav>
+    </div>
+  );
 };
 
 export default UploadResume;
